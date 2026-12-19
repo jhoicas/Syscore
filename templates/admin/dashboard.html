@@ -1,0 +1,20 @@
+{% extends "admin/layout.html" %}
+{% block title %}Panel | Syscore Admin{% endblock %}
+{% block body %}
+<main>
+  <h1>Panel</h1>
+  <p>{{ user.full_name }} ({% if is_owner %}Propietario{% else %}Editor{% endif %})</p>
+  <nav aria-label="Administracion">
+    <ul>
+      <li><a href="/admin/leads">Solicitudes de contacto</a></li>
+      {% if is_owner %}<li><a href="/admin/users">Administradores</a></li>{% endif %}
+    </ul>
+  </nav>
+  <form method="post" action="/admin/cache/refresh">
+    <button type="submit">Actualizar contenido publico</button>
+  </form>
+  <form method="post" action="/admin/logout">
+    <button type="submit">Salir</button>
+  </form>
+</main>
+{% endblock %}

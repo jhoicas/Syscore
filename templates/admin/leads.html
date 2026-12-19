@@ -1,0 +1,29 @@
+{% extends "admin/layout.html" %}
+{% block title %}Solicitudes | Syscore Admin{% endblock %}
+{% block body %}
+<main>
+  <p><a href="/admin">Volver al panel</a></p>
+  <h1>Solicitudes de contacto</h1>
+  {% if leads.is_empty() %}
+  <p>Aun no hay solicitudes.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Correo</th><th>Telefono</th><th>Mensaje</th><th>Estado</th><th>Autorizacion de datos</th></tr>
+    </thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td>{{ lead.full_name }}</td>
+        <td>{% if let Some(e) = lead.email %}{{ e }}{% endif %}</td>
+        <td>{% if let Some(p) = lead.phone %}{{ p }}{% endif %}</td>
+        <td>{% if let Some(m) = lead.message %}{{ m }}{% endif %}</td>
+        <td>{{ lead.status }}</td>
+        <td>{{ lead.consent_timestamp }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</main>
+{% endblock %}

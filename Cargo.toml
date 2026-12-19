@@ -7,14 +7,20 @@ publish = false
 # Versiones alineadas (verificar con `cargo check` al primer build):
 #   sqlx 0.9 <-> tower-sessions-sqlx-store 0.16 (usa sqlx ^0.9)
 #   tower-sessions 0.15 <-> axum-login 0.19
-#   axum 0.8 <-> tower-governor 0.8
+#   axum 0.8 <-> tower_governor 0.8 (el crate se llama con guion bajo)
 [dependencies]
 axum = "0.8"
 axum-login = "0.19"
-tower-sessions = "0.15"
+tower-sessions = { version = "0.15", features = ["signed"] }
+# Activa `continuously_delete_expired` en el almacen de sesiones.
+tower-sessions-core = { version = "0.15", features = ["deletion-task"] }
 tower-sessions-sqlx-store = { version = "0.16", features = ["postgres"] }
-tower-governor = "0.8"
-tower-http = { version = "0.7", features = ["fs", "trace", "compression-gzip", "set-header"] }
+tower_governor = "0.8"
+governor = "0.10"
+tower = { version = "0.5", features = ["util"] }
+async-trait = "0.1"
+thiserror = "2"
+tower-http = { version = "0.7", features = ["fs", "trace", "compression-gzip", "set-header", "limit", "request-id"] }
 askama = "0.16"
 sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "uuid", "time", "json"] }
 tokio = { version = "1", features = ["full"] }

@@ -1,8 +1,11 @@
-{% extends "base.html" %}
+{% extends "admin/layout.html" %}
 {% block title %}Ingreso | Syscore Admin{% endblock %}
 {% block body %}
 <main>
   <h1>Ingreso</h1>
+  {% if let Some(message) = error %}
+  <p role="alert">{{ message }}</p>
+  {% endif %}
   <form method="post" action="/admin/login">
     <label>Correo <input type="email" name="email" required autocomplete="username"></label>
     <label>Contrasena <input type="password" name="password" required autocomplete="current-password"></label>

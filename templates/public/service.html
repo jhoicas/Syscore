@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if let Some(t) = service.seo_title %}{{ t }}{% else %}{{ service.title }} | {{ company_name }}{% endif %}{% endblock %}
+{% block description %}{% if let Some(d) = service.seo_description %}{{ d }}{% else %}{{ service.summary }}{% endif %}{% endblock %}
+{% block body %}
+<main>
+  <nav aria-label="Ruta"><a href="/">Inicio</a></nav>
+  <article>
+    <h1>{{ service.title }}</h1>
+    <p>{{ service.summary }}</p>
+    {% for paragraph in paragraphs %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    {% if !wa_link.is_empty() %}{% include "components/whatsapp_cta.html" %}{% endif %}
+  </article>
+  <section aria-labelledby="contacto-title" id="contacto">
+    <h2 id="contacto-title">Cuentenos que necesita</h2>
+    {% include "components/lead_form.html" %}
+  </section>
+</main>
+<footer>
+  <p>{{ company_name }}</p>
+</footer>
+{% endblock %}

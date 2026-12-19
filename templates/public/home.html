@@ -1,7 +1,34 @@
 {% extends "base.html" %}
-{% block title %}SYSCORE S.A.S. | Software a medida e infraestructura TI en Cali{% endblock %}
+{% block title %}{{ company_name }} | Software a medida e infraestructura TI en Cali{% endblock %}
+{% block description %}{{ hero_subtitle }}{% endblock %}
 {% block body %}
 <main>
-  <h1>Esqueleto: la portada se construye en el Prompt 1 (scroll-craft).</h1>
+  <section aria-labelledby="hero-title">
+    <h1 id="hero-title">{{ hero_title }}</h1>
+    <p>{{ hero_subtitle }}</p>
+    {% if !wa_link.is_empty() %}{% include "components/whatsapp_cta.html" %}{% endif %}
+  </section>
+
+  {% if !services.is_empty() %}
+  <section aria-labelledby="servicios-title" id="servicios">
+    <h2 id="servicios-title">Servicios</h2>
+    <ul>
+      {% for service in services %}
+      <li>
+        <h3><a href="/servicios/{{ service.slug }}">{{ service.title }}</a></h3>
+        <p>{{ service.summary }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="contacto-title" id="contacto">
+    <h2 id="contacto-title">Cuentenos que necesita</h2>
+    {% include "components/lead_form.html" %}
+  </section>
 </main>
+<footer>
+  <p>{{ company_name }}{% if !city.is_empty() %}. {{ city }}{% endif %}</p>
+</footer>
 {% endblock %}

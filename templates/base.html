@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}SYSCORE S.A.S.{% endblock %}</title>
   <meta name="description" content="{% block description %}{% endblock %}">
+  {# Las respuestas 4xx/5xx de los formularios HTMX traen un aviso que se debe mostrar. #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}]}'>
   <link rel="stylesheet" href="/static/engine/scrollcraft.css">
   <link rel="stylesheet" href="/static/css/app.css">
   <script src="/static/js/htmx.min.js" defer></script>
@@ -12,7 +14,7 @@
 </head>
 <body>
   {% block body %}{% endblock %}
-  {% include "components/whatsapp_fab.html" %}
+  {% if !wa_link.is_empty() %}{% include "components/whatsapp_fab.html" %}{% endif %}
   <script src="/static/engine/scrollcraft.js" defer></script>
 </body>
 </html>

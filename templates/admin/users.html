@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+{% block title %}Administradores | Syscore Admin{% endblock %}
+{% block body %}
+<main>
+  <p><a href="/admin">Volver al panel</a></p>
+  <h1>Administradores</h1>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.full_name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role }}</td>
+        <td>{% if u.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

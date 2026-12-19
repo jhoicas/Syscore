@@ -1,12 +1,23 @@
 {# Formulario de contacto (HTMX). La casilla de autorizacion NO va premarcada (Ley 1581 de 2012). #}
-<form hx-post="/api/leads" hx-target="this" hx-swap="outerHTML">
-  <label>Nombre <input name="name" required></label>
-  <label>Correo <input type="email" name="email"></label>
-  <label>Telefono <input type="tel" name="phone"></label>
-  <label>Mensaje <textarea name="message"></textarea></label>
+<form id="lead-form" hx-post="/api/leads" hx-target="this" hx-swap="outerHTML">
+  <label>Nombre <input name="name" required maxlength="200" autocomplete="name"></label>
+  <label>Correo <input type="email" name="email" maxlength="254" autocomplete="email"></label>
+  <label>Telefono <input type="tel" name="phone" maxlength="32" autocomplete="tel"></label>
+  <label>Mensaje <textarea name="message" maxlength="4000"></textarea></label>
+  {# Trampa para bots: una persona no ve ni llena este campo. #}
+  <div hidden aria-hidden="true">
+    <label>No llenar <input name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+  {% if !policy_text.is_empty() %}
+  <details>
+    <summary>Politica de tratamiento de datos</summary>
+    <p>{{ policy_text }}</p>
+  </details>
+  {% endif %}
   <label>
     <input type="checkbox" name="data_consent" value="true" required>
     Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.
   </label>
+  <div id="lead-form-feedback" aria-live="polite"></div>
   <button type="submit">Enviar</button>
 </form>
