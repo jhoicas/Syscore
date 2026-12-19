@@ -1,6 +1,8 @@
+{%- import "components/logo.html" as logo -%}
 <footer class="site-foot">
   <div class="site-foot__grid">
     <div>
+      {{ logo::mark("", "logo--foot") }}
       <p class="site-foot__name">{{ company_name }}</p>
       {% if !city.is_empty() %}<p>{{ city }}</p>{% endif %}
       <p>Atendemos en Cali, Yumbo, Palmira y Jamundí.</p>

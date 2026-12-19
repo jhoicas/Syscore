@@ -5,13 +5,13 @@
 
 @theme {
   /* Tokens definitivos: ver DESIGN.md (6 roles de color + 1 acento) */
-  --color-canvas: #0d0f12;
-  --color-surface: #161a20;
-  --color-line: #2a313b;
-  --color-ink: #eef1f4;
-  --color-ink-soft: #9aa5b1;
-  --color-mute: #5b6673;
-  --color-accent: #ffb000;
+  --color-canvas: #051b1e;
+  --color-surface: #0a262a;
+  --color-line: rgba(244, 244, 240, 0.12);
+  --color-ink: #f4f4f0;
+  --color-ink-soft: #9ab0b2;
+  --color-mute: #7c9295;
+  --color-accent: #8bc522;
 
   /* Dos familias. Display condensada tecnica; texto en sans neutra. Nunca Inter ni Roboto. */
   --font-display: "Barlow Condensed", "Archivo Narrow", "Arial Narrow", "Helvetica Neue", sans-serif;
@@ -24,9 +24,17 @@
    Areas tactiles de al menos 44px (min-h-11) en botones y campos.
    --------------------------------------------------------------------------- */
 @layer components {
+  /* Logo del panel: mismo componente que el sitio (imagen real o wordmark). */
+  .logo { @apply inline-flex min-h-11 items-center; }
+  .logo__word { @apply inline-block border-b border-accent pb-1 font-display text-xl font-bold leading-none tracking-widest text-ink; }
+  .logo__word b { @apply font-bold text-accent; }
+  .logo__img { @apply block h-8 w-auto; }
+  .logo__img[hidden] { @apply hidden; }
+  .logo.has-img .logo__word { @apply hidden; }
+
   .adm-btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 border border-accent bg-accent px-4 py-2 text-sm font-semibold text-canvas;
-    @apply hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50;
+    @apply hover:bg-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50;
   }
   .adm-btn-ghost {
     @apply inline-flex min-h-11 items-center justify-center gap-2 border border-line bg-transparent px-4 py-2 text-sm font-medium text-ink;

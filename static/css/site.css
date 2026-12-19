@@ -13,17 +13,31 @@
 @font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/static/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
 
 :root {
-  --sc-canvas:     #0D0F12;
-  --sc-surface:    #161A20;
-  --sc-ink:        #EEF1F4;
-  --sc-ink-soft:   #9AA5B1;
-  --sc-accent:     #FFB000;
-  --sc-accent-ink: #0D0F12;
-  --line:          #2A313B;
+  /* Paleta oficial SYSCORE S.A.S. (DESIGN.md). El motor lee --sc-canvas/surface/ink/accent:
+     se alimentan de los tokens de marca para no editar scrollcraft.css. */
+  --sc-bg:          #051B1E;
+  --sc-bg-elevated: #0A262A;
+  --sc-fg:          #F4F4F0;
+  --sc-fg-muted:    #9AB0B2;
+  --sc-border:      rgba(244, 244, 240, 0.12);
+  --sc-accent:      #8BC522;
+  --sc-accent-ink:  #051B1E;
+
+  --sc-canvas:   var(--sc-bg);
+  --sc-surface:  var(--sc-bg-elevated);
+  --sc-ink:      var(--sc-fg);
+  --sc-ink-soft: var(--sc-fg-muted);
+  --line:        var(--sc-border);
+  --sc-hairline:        var(--sc-border);
+  --sc-hairline-strong: rgba(244, 244, 240, 0.24);
+
   --sc-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --sc-font-text:    "IBM Plex Sans", system-ui, sans-serif;
   --sc-font-mono:    "IBM Plex Sans", system-ui, sans-serif;
-  --sc-shadow-color: 215 25% 4%;
+
+  /* Esquinas de precision y sin sombras: lineas de 1px en lugar de elevacion. */
+  --sc-r-sm: 2px; --sc-r-md: 4px; --sc-r-lg: 4px;
+  --sc-e1: none; --sc-e2: none; --sc-e3: none;
 
   /* Estado del divisor, escrito por el script de la pagina. 50 = mitad. */
   --split-n: 50;
@@ -39,10 +53,10 @@ body { font-weight: 400; }
 /* ---------- enlaces y botones de WhatsApp (un solo rotulo) ---------- */
 .wa { display:inline-flex; align-items:center; gap:.5rem; color: var(--sc-accent); font-weight:500; font-size: var(--sc-t-sm); text-decoration: underline; text-underline-offset:.3em; text-decoration-thickness:1px; transition: transform 140ms var(--sc-ease-out); }
 .wa:active, .btn:active, .fab:active { transform: translateY(1px) scale(.985); }
-.btn { display:inline-flex; align-items:center; justify-content:center; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-base); text-decoration:none; border-radius: var(--sc-r-sm); box-shadow: var(--sc-e2); white-space:nowrap; transition: transform 140ms var(--sc-ease-out); }
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-base); text-decoration:none; border-radius: var(--sc-r-sm); white-space:nowrap; transition: transform 140ms var(--sc-ease-out); }
 .btn:hover { transform: translateY(-1px); }
 @media (hover:hover) and (pointer:fine) { .wa:hover { text-decoration-thickness:2px; } }
-.fab { position: fixed; z-index: 70; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display:inline-flex; align-items:center; gap:.5rem; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-sm); text-decoration:none; border-radius: var(--sc-r-sm); box-shadow: var(--sc-e3); transition: opacity 240ms var(--sc-ease-out), transform 140ms var(--sc-ease-out); }
+.fab { position: fixed; z-index: 70; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display:inline-flex; align-items:center; gap:.5rem; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-sm); text-decoration:none; border-radius: var(--sc-r-sm); transition: opacity 240ms var(--sc-ease-out), transform 140ms var(--sc-ease-out); }
 .fab svg { width:1.15rem; height:1.15rem; flex:none; }
 body[data-fab="off"] .fab { opacity:0; pointer-events:none; }
 
@@ -61,8 +75,7 @@ body[data-fab="off"] .fab { opacity:0; pointer-events:none; }
 .divider__l, .divider__r { position:absolute; top: var(--sc-5); white-space: nowrap; }
 .divider__l { right: calc(100% + 18px); opacity: clamp(0, calc((var(--split-n) - 6) / 10), 1); }
 .divider__r { left: 18px; }
-.brand { position:absolute; top: var(--sc-5); left: var(--sc-gutter); z-index: 3; font-family: var(--sc-font-display); font-weight:700; font-size: var(--sc-t-lg); letter-spacing:.06em; }
-.brand small { display:block; font-family: var(--sc-font-text); font-weight:400; font-size: var(--sc-t-xs); letter-spacing:.04em; color: var(--sc-ink-soft); }
+.brand { position:absolute; top: var(--sc-5); left: var(--sc-gutter); z-index: 3; }
 
 /* El divisor solo vive mientras hay mitades que separar (portada y pico). */
 body:not([data-divider="on"]) .divider { opacity:0; }
@@ -153,7 +166,7 @@ body:not([data-divider="on"]) .divider { opacity:0; }
   .hero__side, .hero__side:first-of-type, .hero__side--r { padding-inline: var(--sc-gutter); }
   .hero__side p { margin-bottom: var(--sc-3); font-size: var(--sc-t-sm); }
   .hero__side .btn { min-height: 2.75rem; }
-  .brand small { display:none; }
+  .logo small { display:none; }
 
   .cov .cols { grid-template-rows: 1fr 1fr; }
   .cov .col { padding-block: var(--sc-4); gap: var(--sc-3); }
@@ -186,8 +199,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* ---------- barra superior de paginas internas ---------- */
 .bar { display:flex; align-items:center; justify-content:space-between; gap: var(--sc-4); padding: var(--sc-4) var(--sc-gutter); border-bottom: 1px solid var(--line); }
-.bar__brand { color: var(--sc-ink); text-decoration:none; font-family: var(--sc-font-display); font-weight:700; font-size: var(--sc-t-lg); letter-spacing:.06em; min-height: 2.75rem; display:inline-flex; flex-direction:column; justify-content:center; }
-.bar__brand small { font-family: var(--sc-font-text); font-weight:400; font-size: var(--sc-t-xs); letter-spacing:.04em; color: var(--sc-ink-soft); }
 .bar__link { color: var(--sc-ink-soft); text-decoration:none; font-size: var(--sc-t-sm); min-height: 2.75rem; display:inline-flex; align-items:center; }
 .bar__link:hover { color: var(--sc-ink); }
 
@@ -259,3 +270,14 @@ textarea.field__input { min-height: 7rem; resize: vertical; line-height: 1.5; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .wa, .fab { transition: none; }
 }
+
+/* ---------- logo: imagen real si existe, wordmark tipografico si no ---------- */
+.logo { display:inline-flex; flex-direction:column; justify-content:center; min-height:2.75rem; color: var(--sc-fg); text-decoration:none; }
+.logo__word { display:inline-block; font-family: var(--sc-font-display); font-weight:700; font-size: var(--sc-t-lg); letter-spacing:.08em; line-height:1; color: var(--sc-fg); padding-bottom:.3rem; border-bottom: 1px solid var(--sc-accent); }
+.logo__word b { font-weight:700; color: var(--sc-accent); }
+.logo__img { display:block; height:2rem; width:auto; }
+.logo__img[hidden] { display:none; }
+.logo.has-img .logo__word { display:none; }
+.logo small { margin-top:.25rem; font-family: var(--sc-font-text); font-weight:400; font-size: var(--sc-t-xs); letter-spacing:.04em; color: var(--sc-ink-soft); }
+.logo--foot .logo__img { height:2.25rem; }
+.logo--foot { margin-bottom: var(--sc-3); }

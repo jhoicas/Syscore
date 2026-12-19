@@ -1,7 +1,17 @@
+# Desarrollo local o servidor propio (Coolify puede usar este archivo o el Dockerfile).
+# Los secretos viven en .env (ignorado por git); .env.example lista las variables.
 services:
   web:
     build: .
+    image: syscore-web:latest
     env_file: .env
     ports:
       - "8080:8080"
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,12 @@
+target/
+node_modules/
+.git/
+.env
+.env.*
+!.env.example
+scrollcraft-work/
+docs/
+*.log
+.DS_Store
+docker-compose.override.yml
+static/css/app.css

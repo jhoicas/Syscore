@@ -5,18 +5,24 @@ Reemplazable o afinable con un `DESIGN.md` de Google Stitch.
 ## Direccion de arte
 **Corporativo tecnico, industrial de precision.** Alto contraste, cero adorno, una sola voz de color tecnico. El sitio se siente como un instrumento bien calibrado: ordenado, medido, confiable. Fotografia real de Syscore (equipos, racks, camaras, equipo en sitio), nunca ilustracion generica ni stock de oficina.
 
-## Color (6 roles + 1 acento)
+## Color (paleta oficial SYSCORE, extraida del logo)
+Contencion de lujo industrial: mucho espacio negativo, lineas de 1px, esquinas rectas o de 2 a 4px, cero brillos.
+
 | Rol | Token | Valor |
 |---|---|---|
-| Lienzo | `--sc-canvas` | #0D0F12 |
-| Superficie | `--sc-surface` | #161A20 |
-| Linea | `--sc-line` | #2A313B |
-| Texto | `--sc-ink` | #EEF1F4 |
-| Texto suave | `--sc-ink-soft` | #9AA5B1 |
-| Estado/enfasis neutro | `--sc-mute` | #5B6673 |
-| **Acento tecnico (unico)** | `--sc-accent` | #FFB000 (ambar de señalizacion) |
+| Fondo | `--sc-bg` | #051B1E (negro petroleo) |
+| Superficie | `--sc-bg-elevated` | #0A262A |
+| Texto | `--sc-fg` | #F4F4F0 (blanco hueso) |
+| Texto suave | `--sc-fg-muted` | #9AB0B2 |
+| Linea | `--sc-border` | rgba(244, 244, 240, 0.12) |
+| Neutro de estado (solo placeholders) | `--color-mute` (admin) | #7C9295 |
+| **Acento (unico)** | `--sc-accent` | #8BC522 (verde lima de CORE) |
 
-Texto sobre acento: `#0D0F12`. Sin degradados. Sombras con desplazamiento y desenfoque, nunca halos de color.
+Texto sobre acento: `--sc-accent-ink` #051B1E. El motor lee `--sc-canvas`, `--sc-surface`, `--sc-ink`, `--sc-ink-soft`: son alias de los tokens de arriba en `site.css`.
+
+**Uso del acento, con maxima contencion:** CTA principal (WhatsApp), indicador de estado activo, filete fino del logo y momento pico del scroll. Nunca fondos enteros ni bordes gruesos. Sin degradados, sin `box-shadow`, sin glow. Radios maximo 4px.
+
+Contrastes verificados (WCAG): ver `docs/deploy.md`, seccion de auditoria.
 
 ## Tipografia (2 familias)
 - Display: familia con caracter tecnico, grotesca condensada o semicondensada (candidata: Archivo Narrow / Barlow Condensed). Jamas Inter ni Roboto.

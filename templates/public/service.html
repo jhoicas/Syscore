@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {%- import "components/whatsapp.html" as wa -%}
+{%- import "components/logo.html" as logo -%}
 {% block body %}
 <header class="bar">
-  <a class="bar__brand" href="/">{{ company_name }}{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</a>
+  {{ logo::mark(city, "") }}
   <a class="bar__link" href="/#servicios">Servicios</a>
 </header>
 <main id="top">

@@ -1,0 +1,3 @@
+{# Logo SYSCORE. Si existe /static/images/logo-syscore.png se muestra; si no, wordmark tipografico
+   (SYS en blanco hueso, CORE en verde, filete fino verde). static/js/logo.js alterna sin scripts en linea (CSP). #}
+{% macro mark(city, extra) %}<a class="logo{% if !extra.is_empty() %} {{ extra }}{% endif %}" href="/" aria-label="SYSCORE, inicio"><img class="logo__img" src="/static/images/logo-syscore.png" alt="" hidden data-logo-img><span class="logo__word" aria-hidden="true">SYS<b>CORE</b></span>{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</a>{% endmacro %}

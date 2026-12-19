@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {%- import "components/whatsapp.html" as wa -%}
+{%- import "components/logo.html" as logo -%}
 {% block body %}
 {# Divisor-calibrador: cromo de la gramatica. Lo mueve static/js/home.js con --split-n y --prog. #}
 <div class="divider" data-sc-verify-state="s50p0" aria-hidden="true">
@@ -18,7 +19,7 @@
         <div class="h-l">{% if let Some(img) = hero.image %}<div class="ph ph--img"><img src="{{ img }}" alt="" decoding="async" fetchpriority="high"></div>{% else %}<div class="ph"></div>{% endif %}</div>
         <div class="h-r">{% if hero.image.is_none() %}<div class="ph"></div>{% endif %}</div>
       </div>
-      <div class="brand">{{ company_name }}{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</div>
+      <div class="brand">{{ logo::mark(city, "") }}</div>
       <div class="hero__copy" data-sc-cue="0 1 0 0.3">
         <h1 class="sc-display hero__title"><span>{{ hero.title_left }}</span>{% if !hero.title_right.is_empty() %}<span>{{ hero.title_right }}</span>{% endif %}</h1>
         <div class="hero__side">

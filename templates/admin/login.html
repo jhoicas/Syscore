@@ -2,7 +2,7 @@
 {% block title %}Ingreso | Syscore Admin{% endblock %}
 {% block body %}
 <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10 sm:px-6">
-  <p class="font-display text-2xl font-semibold">Syscore <span class="text-ink-soft">Admin</span></p>
+  <p class="inline-flex items-center gap-3"><span class="logo"><img class="logo__img" src="/static/images/logo-syscore.png" alt="" hidden data-logo-img><span class="logo__word" aria-hidden="true">SYS<b>CORE</b></span></span><span class="font-display text-xl font-semibold text-ink-soft">Admin</span></p>
   <h1 class="adm-h1 mt-6">Ingreso</h1>
   {% if let Some(message) = error %}
   <p role="alert" class="adm-alert mt-4">{{ message }}</p>
