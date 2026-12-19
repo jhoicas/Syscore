@@ -11,9 +11,9 @@
       <label for="url-{{ m.asset.id }}" class="adm-label">URL</label>
       <input id="url-{{ m.asset.id }}" class="adm-input text-xs" value="{{ m.asset.url }}" readonly>
     </div>
-    <form hx-post="/admin/media/{{ m.asset.id }}/delete" hx-target="#media-msg-{{ m.asset.id }}" hx-swap="innerHTML"
-          hx-confirm="¿Eliminar esta imagen? Se borra de la biblioteca y del almacenamiento, y no se puede deshacer." hx-disabled-elt="find button">
-      <button type="submit" class="adm-btn-ghost adm-btn-sm">Eliminar imagen</button>
+    {# Mantener para confirmar (~1,2 s): si se suelta antes, se cancela. admin.js dispara "hold-confirmed". #}
+    <form hx-post="/admin/media/{{ m.asset.id }}/delete" hx-trigger="hold-confirmed" hx-target="#media-msg-{{ m.asset.id }}" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <button type="button" class="adm-btn-ghost adm-btn-sm adm-hold w-full" data-hold-confirm aria-label="Mantener presionado para eliminar la imagen. Se borra de la biblioteca y del almacenamiento, y no se puede deshacer."><span class="adm-hold__fill" aria-hidden="true"></span><span class="adm-hold__label">Mantener para eliminar imagen</span></button>
     </form>
     <div id="media-msg-{{ m.asset.id }}" aria-live="polite"></div>
   </div>

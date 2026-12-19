@@ -22,5 +22,6 @@
     <span>Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012. <a href="/politica-de-datos" target="_blank" rel="noopener">Leer la política de tratamiento de datos</a>.</span>
   </label>
   <div id="lead-form-feedback" class="form__feedback" aria-live="polite"></div>
-  <button class="btn form__submit" type="submit">Enviar mensaje</button>
+  {# data-progress: al enviar, el boton se vuelve una barra de progreso (home.js + site.css). #}
+  <button class="btn form__submit" type="submit" data-progress><span class="btn__label">Enviar mensaje</span></button>
 </form>

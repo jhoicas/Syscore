@@ -23,12 +23,16 @@
       </form>
       <form hx-post="/admin/carousel/{{ s.id }}/active" hx-target="#slide-{{ s.id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
         <input type="hidden" name="active" value="{% if s.is_active %}false{% else %}true{% endif %}">
-        <button type="submit" class="adm-btn-ghost">{% if s.is_active %}Ocultar{% else %}Activar{% endif %}</button>
+        {# Interruptor que se estira al presionarlo (input.css) y cambia de lado antes de la respuesta (admin.js). #}
+        <button type="submit" class="adm-switch" role="switch" data-switch aria-checked="{% if s.is_active %}true{% else %}false{% endif %}">
+          <span class="adm-switch__track" aria-hidden="true"><span class="adm-switch__thumb"></span></span>
+          <span class="sr-only">Visible en la portada: {{ s.title }}</span>
+        </button>
       </form>
       <a class="adm-btn-ghost" href="/admin/carousel/{{ s.id }}">Editar</a>
-      <form hx-post="/admin/carousel/{{ s.id }}/delete" hx-target="#slide-{{ s.id }}" hx-swap="outerHTML"
-            hx-confirm="¿Eliminar esta diapositiva? No se puede deshacer." hx-disabled-elt="find button">
-        <button type="submit" class="adm-btn-ghost">Eliminar</button>
+      {# Mantener para confirmar (~1,2 s): si se suelta antes, se cancela. admin.js dispara "hold-confirmed". #}
+      <form hx-post="/admin/carousel/{{ s.id }}/delete" hx-trigger="hold-confirmed" hx-target="#slide-{{ s.id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <button type="button" class="adm-btn-ghost adm-hold" data-hold-confirm aria-label="Mantener presionado para eliminar {{ s.title }}. No se puede deshacer."><span class="adm-hold__fill" aria-hidden="true"></span><span class="adm-hold__label">Mantener para eliminar</span></button>
       </form>
     </div>
   </td>

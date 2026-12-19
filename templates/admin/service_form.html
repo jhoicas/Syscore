@@ -45,7 +45,7 @@
       <span class="adm-hint">Hasta 320 caracteres.</span>
     </div>
     <div class="flex flex-col gap-3 md:col-span-2 sm:flex-row sm:gap-8">
-      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_active" {% if f.is_active %}checked{% endif %}> Activo (visible en el sitio)</label>
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-toggle" type="checkbox" role="switch" name="is_active" {% if f.is_active %}checked{% endif %}> Activo (visible en el sitio)</label>
       <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_featured" {% if f.is_featured %}checked{% endif %}> Destacado</label>
     </div>
   </div>

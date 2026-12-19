@@ -1,10 +1,137 @@
-/* Portada scroll-craft: monta el motor, mueve el divisor-calibrador y el boton flotante,
-   y controla el carrusel tecnico (botones, indicadores, teclado y arrastre con raton).
-   Sale del prototipo aprobado. Sin codigo en linea: la CSP solo permite scripts de 'self'.
-   Animar solo desde --sc-p (lo escribe el motor en cada acto). */
+/* Paginas publicas. En todas: micro-interacciones (boton iman, carga progresiva de fotos y envio
+   del formulario con barra de progreso). En portada, ademas: menu movil, carrusel tecnico (botones,
+   indicador con inercia, teclado y arrastre), motor scroll-craft, divisor-calibrador y boton flotante.
+   Sin codigo en linea: la CSP solo permite scripts de 'self'. El scroll se anima solo desde --sc-p.
+   Con prefers-reduced-motion no hay movimiento: solo cambios de estado. */
 (function () {
   'use strict';
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- carga progresiva: barrido hasta que la foto llega; si ya estaba en cache, sin transicion ---------- */
+  function initImages() {
+    document.querySelectorAll('.ph--img img, .page__img img').forEach(function (img) {
+      var box = img.parentElement;
+      if (img.complete && img.naturalWidth > 0) { box.classList.add('is-loaded', 'is-instant'); return; }
+      box.classList.add('is-loading');
+      img.addEventListener('load', function () {
+        box.classList.add('is-loaded');
+        box.classList.remove('is-loading');
+      }, { once: true });
+      img.addEventListener('error', function () {
+        box.classList.add('is-loaded', 'is-error');
+        box.classList.remove('is-loading');
+      }, { once: true });
+    });
+  }
+
+  /* ---------- boton iman: solo escritorio con raton fino; el rotulo se desplaza un poco mas (CSS) ---------- */
+  function initMagnets() {
+    if (reduce || !matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches) return;
+    var mags = Array.prototype.slice.call(document.querySelectorAll('[data-magnet]'));
+    if (!mags.length) return;
+    var RANGE = 32, PULL = 0.3, MAX = 9, px = -1e4, py = -1e4, queued = false;
+    function lim(v) { return Math.max(-MAX, Math.min(MAX, v)); }
+    function set(el, x, y) {
+      el.style.setProperty('--mx', x.toFixed(2) + 'px');
+      el.style.setProperty('--my', y.toFixed(2) + 'px');
+    }
+    function apply() {
+      queued = false;
+      mags.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (!r.width) return;
+        var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+        if (Math.abs(dx) < r.width / 2 + RANGE && Math.abs(dy) < r.height / 2 + RANGE) {
+          el.classList.add('is-magnet');
+          set(el, lim(dx * PULL), lim(dy * PULL));
+        } else if (el.classList.contains('is-magnet')) {
+          el.classList.remove('is-magnet'); // vuelve con un rebote corto (transicion en site.css)
+          set(el, 0, 0);
+        }
+      });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(apply); } }
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY; queue();
+    }, { passive: true });
+    addEventListener('scroll', queue, { passive: true });
+    document.documentElement.addEventListener('pointerleave', function () { px = py = -1e4; queue(); });
+  }
+
+  /* ---------- envio con progreso: el boton se recoge en una barra y se llena hasta la respuesta ---------- */
+  function progressButton(e) {
+    var elt = e.detail && e.detail.elt;
+    return elt && elt.querySelector ? elt.querySelector('[data-progress]') : null;
+  }
+  function setProgress(btn, p) { btn._p = p; btn.style.setProperty('--progress', p.toFixed(3)); }
+  function initProgress() {
+    document.addEventListener('htmx:beforeRequest', function (e) {
+      var btn = progressButton(e);
+      if (!btn) return;
+      btn.classList.remove('is-done');
+      btn.classList.add('is-progress');
+      btn.closest('form').setAttribute('aria-busy', 'true');
+      setProgress(btn, 0.06);
+      if (reduce) { setProgress(btn, 0.5); return; }
+      // Sin datos de avance real, se acerca a 90% cada vez mas despacio.
+      (function creep() {
+        if (!btn.classList.contains('is-progress') || btn.classList.contains('is-done')) return;
+        setProgress(btn, btn._p + (0.9 - btn._p) * 0.006);
+        requestAnimationFrame(creep);
+      })();
+    });
+    document.addEventListener('htmx:afterRequest', function (e) {
+      var btn = progressButton(e);
+      if (!btn || !btn.isConnected) return;
+      btn.classList.add('is-done');
+      setProgress(btn, 1);
+      btn.closest('form').removeAttribute('aria-busy');
+      setTimeout(function () { btn.classList.remove('is-progress', 'is-done'); setProgress(btn, 0); }, reduce ? 0 : 520);
+    });
+  }
+
+  /* ---------- menu movil: crece desde el boton (transform-origin = centro del boton) ---------- */
+  function initMenu() {
+    var btn = document.querySelector('[data-menu-toggle]');
+    var menu = document.getElementById(btn ? btn.getAttribute('aria-controls') : '');
+    if (!btn || !menu) return;
+    var timer = 0;
+    function isOpen() { return btn.getAttribute('aria-expanded') === 'true'; }
+    function open() {
+      clearTimeout(timer);
+      menu.hidden = false;
+      var b = btn.getBoundingClientRect(), m = menu.getBoundingClientRect();
+      menu.style.setProperty('--ox', (b.left + b.width / 2 - m.left).toFixed(1) + 'px');
+      menu.style.setProperty('--oy', (b.top + b.height / 2 - m.top).toFixed(1) + 'px');
+      void menu.offsetWidth; // fija el estado inicial antes de crecer
+      menu.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.setAttribute('aria-label', 'Cerrar menú');
+      var first = menu.querySelector('a');
+      if (first) first.focus({ preventScroll: true });
+    }
+    function close(returnFocus) {
+      if (!isOpen()) return;
+      menu.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', 'Abrir menú');
+      timer = setTimeout(function () { if (!isOpen()) menu.hidden = true; }, reduce ? 0 : 380);
+      if (returnFocus) btn.focus();
+    }
+    btn.addEventListener('click', function () { if (isOpen()) close(false); else open(); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) close(false); });
+    document.addEventListener('click', function (e) {
+      if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) close(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(true); });
+    addEventListener('resize', function () { if (isOpen() && !btn.offsetParent) close(false); });
+  }
+
+  initImages();
+  initMagnets();
+  initProgress();
+  initMenu();
 
   /* ---------- carrusel: el desplazamiento y el snap son nativos (CSS); esto solo los controla ---------- */
   function initCarousel(root) {
@@ -15,6 +142,22 @@
     var next = root.querySelector('[data-carousel-next]');
     var dots = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-dot]'));
     var ticking = false;
+    var dotsBox = root.querySelector('.rail__dots');
+    var ink = root.querySelector('.rail__ink');
+    var inkAt = -1, inkLock = -1, lockTimer = 0;
+
+    // Indicador con inercia: hacia adelante, el borde derecho sale primero y el izquierdo lo alcanza (y al reves).
+    function placeInk(i, instant) {
+      if (!ink || !dotsBox || !dots[i]) return;
+      var box = dotsBox.getBoundingClientRect(), bar = dots[i].firstElementChild.getBoundingClientRect();
+      if (instant || inkAt < 0) ink.classList.remove('is-fwd', 'is-back');
+      else if (i !== inkAt) { ink.classList.toggle('is-fwd', i > inkAt); ink.classList.toggle('is-back', i < inkAt); }
+      ink.style.setProperty('--l', (bar.left - box.left).toFixed(1) + 'px');
+      ink.style.setProperty('--r', (box.right - bar.right).toFixed(1) + 'px');
+      ink.style.setProperty('--t', (bar.top - box.top + bar.height / 2).toFixed(1) + 'px');
+      if (inkAt < 0) { ink.classList.add('is-ready'); dotsBox.classList.add('has-ink'); }
+      inkAt = i;
+    }
 
     function padLeft() { return parseFloat(getComputedStyle(track).paddingLeft) || 0; }
     function targetLeft(i) { return Math.max(0, slides[i].offsetLeft - padLeft()); }
@@ -31,6 +174,11 @@
     }
     function go(i) {
       i = Math.min(slides.length - 1, Math.max(0, i));
+      // El indicador va directo al destino; mientras el carril se desliza no pasa por las intermedias.
+      placeInk(i);
+      inkLock = i;
+      clearTimeout(lockTimer);
+      lockTimer = setTimeout(function () { inkLock = -1; onScroll(); }, reduce ? 50 : 700);
       track.scrollTo({ left: Math.min(targetLeft(i), maxLeft()), behavior: reduce ? 'auto' : 'smooth' });
     }
     function update() {
@@ -39,13 +187,15 @@
       dots.forEach(function (d, n) {
         if (n === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
       });
+      if (inkLock < 0) placeInk(i);
       if (prev) prev.disabled = track.scrollLeft <= 2;
       if (next) next.disabled = track.scrollLeft >= maxLeft() - 2;
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
 
     track.addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
+    addEventListener('resize', function () { placeInk(current(), true); onScroll(); });
+    track.addEventListener('scrollend', function () { if (inkLock >= 0) { clearTimeout(lockTimer); inkLock = -1; onScroll(); } });
     if (prev) prev.addEventListener('click', function () { go(current() - 1); });
     if (next) next.addEventListener('click', function () { go(current() + 1); });
     dots.forEach(function (d, n) { d.addEventListener('click', function () { go(n); }); });

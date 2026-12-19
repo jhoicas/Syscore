@@ -806,4 +806,28 @@ mod tests {
         }
         assert!(!js.contains("eval(") && !js.contains("new Function"));
     }
+
+    /// Las micro-interacciones viven en JS externo y respetan prefers-reduced-motion en CSS y JS.
+    #[test]
+    fn micro_interactions_are_external_and_respect_reduced_motion() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let read = |f: &str| std::fs::read_to_string(root.join(f)).unwrap();
+        let (home, admin) = (read("static/js/home.js"), read("static/js/admin.js"));
+        for needle in ["data-magnet", "data-menu-toggle", "data-progress", "rail__ink", "is-loading", "prefers-reduced-motion"] {
+            assert!(home.contains(needle), "home.js debe manejar {needle}");
+        }
+        for needle in ["data-hold-confirm", "hold-confirmed", "data-switch", "htmx:xhr:progress", "prefers-reduced-motion"] {
+            assert!(admin.contains(needle), "admin.js debe manejar {needle}");
+        }
+        let site = read("static/css/site.css");
+        let reduced = site.rsplit("@media (prefers-reduced-motion: reduce)").next().unwrap();
+        for sel in [".btn[data-magnet]", ".rail__ink", ".menu", ".ph--img", ".btn[data-progress]"] {
+            assert!(reduced.contains(sel), "site.css debe apagar el movimiento de {sel}");
+        }
+        let input = read("static/css/input.css");
+        assert!(input.contains("prefers-reduced-motion") && input.contains(".adm-switch") && input.contains(".adm-hold"));
+        assert!(!site.contains("box-shadow") && !input.contains("box-shadow"), "sin sombras ni brillos");
+        // El motor de scroll-craft no se toca: las micro-interacciones no lo referencian como destino de cambios.
+        assert!(!read("static/engine/scrollcraft.css").contains("data-magnet"));
+    }
 }

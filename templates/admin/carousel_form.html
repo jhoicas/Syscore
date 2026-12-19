@@ -42,7 +42,7 @@
       <span class="adm-hint">Una ruta como /desarrollo-de-software, https://, # o mailto:/tel:. Vacío con rótulo abre WhatsApp con el título como tema.</span>
     </div>
     <div class="md:col-span-2">
-      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_active" {% if f.is_active %}checked{% endif %}> Activa (visible en la portada)</label>
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-toggle" type="checkbox" role="switch" name="is_active" {% if f.is_active %}checked{% endif %}> Activa (visible en la portada)</label>
     </div>
   </div>
 

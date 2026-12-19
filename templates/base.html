@@ -36,5 +36,7 @@
 {% block body %}{% endblock %}
 {% if !wa_link.is_empty() %}{{ wa::fab(wa_link, cta_label) }}{% endif %}
 {% block scripts %}{% endblock %}
+{# Micro-interacciones comunes (boton iman, carga de imagenes, envio con progreso) y, en portada, el carrusel y el motor. #}
+<script src="/static/js/home.js" defer></script>
 </body>
 </html>

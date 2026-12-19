@@ -16,7 +16,11 @@
     <div class="flex flex-wrap justify-end gap-2">
       <form hx-post="/admin/services/{{ s.id }}/active" hx-target="#service-{{ s.id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
         <input type="hidden" name="active" value="{% if s.is_active %}false{% else %}true{% endif %}">
-        <button type="submit" class="adm-btn-ghost adm-btn-sm">{% if s.is_active %}Ocultar{% else %}Activar{% endif %}</button>
+        {# Interruptor que se estira al presionarlo (input.css) y cambia de lado antes de la respuesta (admin.js). #}
+        <button type="submit" class="adm-switch" role="switch" data-switch aria-checked="{% if s.is_active %}true{% else %}false{% endif %}">
+          <span class="adm-switch__track" aria-hidden="true"><span class="adm-switch__thumb"></span></span>
+          <span class="sr-only">Visible en el sitio: {{ s.title }}</span>
+        </button>
       </form>
       <a class="adm-btn-ghost adm-btn-sm" href="/admin/services/{{ s.id }}">Editar</a>
     </div>

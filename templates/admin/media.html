@@ -17,7 +17,8 @@
     </div>
   </div>
   <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
-    <button type="submit" class="adm-btn w-full sm:w-auto">Subir imagen</button>
+    {# data-progress: el boton se vuelve barra con el avance real de la subida (htmx:xhr:progress en admin.js). #}
+    <button type="submit" class="adm-btn adm-progress w-full sm:w-auto sm:min-w-48" data-progress><span class="adm-progress__label">Subir imagen</span></button>
     <div id="upload-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
   </div>
 </form>

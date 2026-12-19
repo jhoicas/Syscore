@@ -1,8 +1,9 @@
 {# Componente compartido de WhatsApp. El enlace (https://wa.me/{whatsapp_number}?text=...) lo arma el
    backend desde site_settings (whatsapp_number y whatsapp_default_message) y llega ya codificado.
    Un solo rotulo de accion en todo el sitio. #}
-{% macro button(href, label) %}<a class="btn" href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a>{% endmacro %}
+{# data-magnet: en escritorio con raton el boton se acerca al cursor (home.js); el rotulo va en su propio span para desplazarse un poco mas. #}
+{% macro button(href, label) %}<a class="btn" href="{{ href }}" target="_blank" rel="noopener" data-magnet><span class="btn__label">{{ label }}</span></a>{% endmacro %}
 {% macro link(href, label) %}<a class="wa" href="{{ href }}" target="_blank" rel="noopener">{{ label }}</a>{% endmacro %}
 {# Variante del pico de la portada: el motor la revela con data-sc-cue. #}
-{% macro button_cue(href, label, cue) %}<a class="btn" href="{{ href }}" target="_blank" rel="noopener" data-sc-cue="{{ cue }}" data-sc-rise="0">{{ label }}</a>{% endmacro %}
+{% macro button_cue(href, label, cue) %}<a class="btn" href="{{ href }}" target="_blank" rel="noopener" data-sc-cue="{{ cue }}" data-sc-rise="0" data-magnet><span class="btn__label">{{ label }}</span></a>{% endmacro %}
 {% macro fab(href, label) %}<a class="fab" href="{{ href }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg>{{ label }}</a>{% endmacro %}

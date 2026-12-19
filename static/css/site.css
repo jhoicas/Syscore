@@ -365,3 +365,99 @@ textarea.field__input { min-height: 7rem; resize: vertical; line-height: 1.5; }
 .logo small { margin-top:.25rem; font-family: var(--sc-font-text); font-weight:400; font-size: var(--sc-t-xs); letter-spacing:.04em; color: var(--sc-ink-soft); }
 .logo--foot .logo__img { height:2.25rem; }
 .logo--foot { margin-bottom: var(--sc-3); }
+
+/* =============================================================================
+   Micro-interacciones (JS en static/js/home.js). Solo paleta oficial, sin sombras
+   ni degradados. Todo movimiento se apaga con prefers-reduced-motion (bloque final).
+   ============================================================================= */
+:root {
+  --mi-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote corto al volver */
+  --mi-glide:  cubic-bezier(0.65, 0, 0.35, 1);    /* arrastre del borde trasero */
+}
+
+/* ---------- boton iman (escritorio con raton): el boton se acerca al cursor y el rotulo un poco mas ---------- */
+.btn__label { display:inline-block; pointer-events:none; }
+.btn[data-magnet] { --mx: 0px; --my: 0px; translate: var(--mx) var(--my);
+  transition: transform 140ms var(--sc-ease-out), translate 520ms var(--mi-spring); }
+.btn[data-magnet] .btn__label { translate: calc(var(--mx) * .55) calc(var(--my) * .55); transition: translate 520ms var(--mi-spring); }
+.btn[data-magnet].is-magnet,
+.btn[data-magnet].is-magnet .btn__label { transition-duration: 140ms, 180ms; transition-timing-function: var(--sc-ease-out); }
+.btn[data-magnet].is-magnet .btn__label { transition-duration: 180ms; }
+
+/* ---------- indicador del carrusel con inercia: el borde delantero sale primero y el trasero lo alcanza ---------- */
+.rail__dots { position:relative; }
+.rail__ink { position:absolute; left: var(--l, 0px); right: var(--r, 100%); top: var(--t, 50%); height:2px; margin-top:-1px;
+  background: var(--sc-accent); border-radius:1px; opacity:0; pointer-events:none; }
+.rail__ink.is-ready { opacity:1; }
+.rail__ink.is-fwd  { transition: right 240ms var(--sc-ease-out), left 460ms var(--mi-glide) 70ms; }
+.rail__ink.is-back { transition: left 240ms var(--sc-ease-out), right 460ms var(--mi-glide) 70ms; }
+.rail__dots.has-ink .rail__dot[aria-current="true"] span { height:1px; background: var(--sc-hairline-strong); }
+.rail__dot:hover span { background: var(--sc-ink-soft); }
+
+/* ---------- menu movil: crece desde el boton que lo abre (origen en --ox/--oy, lo calcula home.js) ---------- */
+.topbar__end { display:flex; align-items:center; gap: var(--sc-2); }
+.menu-btn { display:inline-flex; align-items:center; justify-content:center; width: 2.75rem; height: 2.75rem; padding:0; flex:none;
+  color: var(--sc-ink); background: transparent; border: 1px solid var(--sc-hairline-strong); border-radius: var(--sc-r-sm); cursor:pointer; }
+.menu-btn svg { width:1.25rem; height:1.25rem; overflow:visible; }
+.menu-btn path { transform-box: fill-box; transform-origin: center; transition: transform 320ms var(--mi-spring); }
+.menu-btn[aria-expanded="true"] { border-color: var(--sc-accent); }
+.menu-btn[aria-expanded="true"] .menu-btn__a { transform: translateY(4px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] .menu-btn__b { transform: translateY(-4px) rotate(-45deg); }
+.menu { position:absolute; top:100%; right: var(--sc-gutter); left: var(--sc-gutter); margin-top: var(--sc-2);
+  background: var(--sc-surface); border: 1px solid var(--sc-hairline-strong); border-radius: var(--sc-r-md);
+  transform-origin: var(--ox, 100%) var(--oy, 0px); transform: scale(.4, .12); opacity:0;
+  transition: transform 380ms var(--sc-ease-drawer), opacity 160ms var(--sc-ease-out); }
+.menu.is-open { transform:none; opacity:1; }
+.menu[hidden] { display:none; }
+.menu ul { list-style:none; margin:0; padding: var(--sc-2) 0; }
+.menu li { opacity:0; translate: 0 6px; transition: opacity 220ms var(--sc-ease-out), translate 320ms var(--sc-ease-out); }
+.menu.is-open li { opacity:1; translate:none; }
+.menu.is-open li:nth-child(2) { transition-delay: 40ms; }
+.menu.is-open li:nth-child(3) { transition-delay: 80ms; }
+.menu.is-open li:nth-child(4) { transition-delay: 120ms; }
+.menu a { display:flex; align-items:center; justify-content:space-between; min-height: 3rem; padding: 0 var(--sc-4);
+  color: var(--sc-ink); text-decoration:none; font-family: var(--sc-font-display); font-weight:600; font-size: var(--sc-t-lg); }
+.menu li + li a { border-top: 1px solid var(--line); }
+.menu a::after { content:"\2192"; color: var(--sc-ink-soft); font-family: var(--sc-font-text); font-weight:400; transition: translate 200ms var(--sc-ease-out); }
+.menu a:hover::after, .menu a:focus-visible::after { color: var(--sc-accent); translate: 2px 0; }
+.menu a:focus-visible { outline-offset: -2px; }
+
+/* ---------- carga progresiva de fotos: barrido sobrio hasta que la imagen llega, luego aparece sin salto ---------- */
+.ph--img, .page__img { isolation:isolate; }
+.ph--img::after, .page__img::after { content:""; position:absolute; inset:0; z-index:1; pointer-events:none; opacity:0;
+  background: color-mix(in oklab, var(--sc-ink) 7%, transparent); clip-path: inset(0 100% 0 0);
+  transition: opacity 360ms var(--sc-ease-out); }
+.ph--img.is-loading::after, .page__img.is-loading::after { opacity:1; animation: mi-sweep 1.6s var(--sc-ease-in-out) infinite; }
+.ph--img.is-loaded::after, .page__img.is-loaded::after { opacity:0; animation:none; }
+.ph--img img, .page__img img { transition: opacity 640ms var(--sc-ease-out), filter 820ms var(--sc-ease-out), scale 900ms var(--sc-ease-out); }
+.ph--img.is-loading img, .page__img.is-loading img { opacity:0; filter: blur(10px); scale: 1.04; }
+.ph--img.is-instant img, .page__img.is-instant img { transition: none; }
+.ph--img.is-error img, .page__img.is-error img { visibility:hidden; }
+@keyframes mi-sweep {
+  0%   { clip-path: inset(0 100% 0 0); }
+  50%  { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); }
+}
+
+/* ---------- envio con progreso: el boton se recoge en una barra fina y se llena ---------- */
+.btn[data-progress] { position:relative; overflow:hidden; isolation:isolate;
+  transition: transform 140ms var(--sc-ease-out), clip-path 420ms var(--sc-ease-drawer), background-color 220ms var(--sc-ease-out); clip-path: inset(0 round var(--sc-r-sm)); }
+.btn[data-progress]::after { content:""; position:absolute; inset:0; z-index:-1; background: var(--sc-accent); transform-origin: left; transform: scaleX(var(--progress, 0)); opacity:0;
+  transition: transform 260ms var(--sc-ease-out), opacity 200ms var(--sc-ease-out); }
+.btn[data-progress] .btn__label { transition: opacity 180ms var(--sc-ease-out), translate 260ms var(--sc-ease-out); }
+.btn[data-progress].is-progress { background: var(--sc-hairline-strong); clip-path: inset(calc(50% - 3px) 0 round 3px); opacity:1; cursor: progress; }
+.btn[data-progress].is-progress::after { opacity:1; }
+.btn[data-progress].is-progress .btn__label { opacity:0; translate: 0 -6px; }
+.btn[data-progress].is-done { clip-path: inset(calc(50% - 3px) 0 round 3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn[data-magnet], .btn[data-magnet] .btn__label { translate:none; transition:none; }
+  .rail__ink.is-fwd, .rail__ink.is-back { transition:none; }
+  .menu, .menu li, .menu-btn path, .menu a::after { transition:none; }
+  .menu { transform:none; }
+  .menu li { translate:none; }
+  .ph--img.is-loading::after, .page__img.is-loading::after { animation:none; clip-path:none; }
+  .ph--img img, .page__img img { transition:none; filter:none; scale:none; }
+  .ph--img.is-loading img, .page__img.is-loading img { filter:none; scale:none; }
+  .btn[data-progress], .btn[data-progress]::after, .btn[data-progress] .btn__label { transition:none; }
+}

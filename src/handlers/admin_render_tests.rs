@@ -125,7 +125,8 @@ fn every_admin_view_renders_and_escapes_user_text() {
 
     let services = vec![service("Desarrollo de software", true), service("Soporte ISO", false)];
     let html = ServicesTemplate { shell: Shell::new(&owner, "services"), services: services.clone() }.render().unwrap();
-    assert!(html.contains("Ocultar") && html.contains("Activar") && html.contains("overflow-x-auto"));
+    // Interruptor de is_active: un estado por fila, legible por lectores de pantalla.
+    assert!(html.contains(r#"role="switch""#) && html.contains(r#"aria-checked="true""#) && html.contains(r#"aria-checked="false""#) && html.contains("overflow-x-auto"));
     save("services", &html);
     let row = ServiceRowTemplate { s: services[0].clone() }.render().unwrap();
     assert!(row.starts_with("<tr id=\"service-"));
@@ -181,8 +182,10 @@ fn every_admin_view_renders_and_escapes_user_text() {
     };
     let slides = vec![slide("Infraestructura <b>TI</b>", true), slide("Oculta", false)];
     let html = CarouselTemplate { shell: Shell::new(&owner, "carousel"), slides: slides.clone() }.render().unwrap();
-    assert!(html.contains("Ocultar") && html.contains("Activar") && html.contains("overflow-x-auto"));
-    assert!(html.contains("Subir") && html.contains("Bajar") && html.contains("hx-confirm"));
+    assert!(html.contains(r#"role="switch""#) && html.contains(r#"aria-checked="true""#) && html.contains(r#"aria-checked="false""#) && html.contains("overflow-x-auto"));
+    // Eliminar exige mantener presionado: el formulario solo se envia con el evento que dispara admin.js.
+    assert!(html.contains("Subir") && html.contains("Bajar") && html.contains("data-hold-confirm") && html.contains(r#"hx-trigger="hold-confirmed""#));
+    assert!(!html.contains("hx-confirm"), "el dialogo nativo se reemplaza por mantener para confirmar");
     assert!(!html.contains("<b>TI</b>"), "titulo escapado");
     save("carousel", &html);
     assert!(SlideRowTemplate { s: slides[0].clone() }.render().unwrap().starts_with("<tr id=\"slide-"));
@@ -196,7 +199,8 @@ fn every_admin_view_renders_and_escapes_user_text() {
     assert!(html.contains(r#"hx-post="/admin/carousel""#) && html.contains("Crear diapositiva"));
 
     let html = MediaTemplate { shell: Shell::new(&owner, "media"), items: vec![MediaView::from(asset())] }.render().unwrap();
-    assert!(html.contains(r#"hx-encoding="multipart/form-data""#) && html.contains("hx-confirm"));
+    assert!(html.contains(r#"hx-encoding="multipart/form-data""#) && html.contains("data-hold-confirm") && html.contains(r#"hx-trigger="hold-confirmed""#));
+    assert!(html.contains("data-progress"), "la subida muestra su avance en el boton");
     assert!(!html.contains("<ordenados>"), "alt_text escapado");
     save("media", &html);
 

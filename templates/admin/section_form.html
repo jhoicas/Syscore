@@ -46,7 +46,7 @@
     </div>
     <div class="md:col-span-2">{% include "admin/partials/media_picker.html" %}</div>
     <div class="md:col-span-2">
-      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_active" {% if f.is_active %}checked{% endif %}> Activa (visible en el sitio)</label>
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-toggle" type="checkbox" role="switch" name="is_active" {% if f.is_active %}checked{% endif %}> Activa (visible en el sitio)</label>
     </div>
   </div>
 

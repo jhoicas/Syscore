@@ -5,7 +5,21 @@
 {# Barra superior solo en movil (CSS): logo y CTA directo de WhatsApp. En escritorio manda .brand dentro del hero. #}
 <header class="topbar">
   {{ logo::mark(city, "") }}
-  {% if !wa_link.is_empty() %}{{ wa::button(wa_link, cta_label) }}{% endif %}
+  <div class="topbar__end">
+    {% if !wa_link.is_empty() %}{{ wa::button(wa_link, cta_label) }}{% endif %}
+    {# Menu movil: crece desde el boton (transform-origin calculado en home.js). #}
+    <button type="button" class="menu-btn" data-menu-toggle aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path class="menu-btn__a" d="M4 8h16"/><path class="menu-btn__b" d="M4 16h16"/></svg>
+    </button>
+  </div>
+  <nav id="site-menu" class="menu" aria-label="Secciones" data-menu hidden>
+    <ul>
+      {% if !services_left.items.is_empty() || !services_right.items.is_empty() || next_service.is_some() %}<li><a href="#servicios">Servicios</a></li>{% endif %}
+      {% if carousel.is_some() %}<li><a href="#pilares">Pilares</a></li>{% endif %}
+      {% if coverage.is_some() %}<li><a href="#cobertura">Cobertura</a></li>{% endif %}
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
 </header>
 
 {# Divisor-calibrador: cromo de la gramatica. Lo mueve static/js/home.js con --split-n y --prog. #}
@@ -110,6 +124,7 @@
     </div>
     <div class="rail__foot">
       <div class="rail__dots" role="group" aria-label="Elegir diapositiva">
+        <span class="rail__ink" aria-hidden="true"></span>
         {% for s in car.slides %}<button type="button" class="rail__dot" data-carousel-dot aria-label="Ir a: {{ s.title }}"{% if loop.first %} aria-current="true"{% endif %}><span></span></button>{% endfor %}
       </div>
       <div class="rail__ctrl">
@@ -206,5 +221,4 @@
 {% endblock %}
 {% block scripts %}
 <script src="/static/engine/scrollcraft.js" defer></script>
-<script src="/static/js/home.js" defer></script>
 {% endblock %}
