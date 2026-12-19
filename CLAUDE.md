@@ -15,7 +15,7 @@ Capas: `routes` -> `handlers` -> `services` (cache `Arc<RwLock<...>>` de `site_s
 Versiones alineadas: sqlx 0.9, tower-sessions-sqlx-store 0.16, tower-sessions 0.15, axum-login 0.19, axum 0.8, tower-governor 0.8. Cambiar una exige revisar las demas.
 
 ## Base de datos
-Esquema en `migrations/` (`0001_init.sql`, `0002_seed_content.sql`). RLS activo en todas las tablas: `anon` solo lee contenido activo; `admin_users`, `leads` y `media_assets` son exclusivas del backend. Puesta en marcha, Storage y verificación: `docs/supabase-setup.md`. Tras cualquier cambio de esquema o políticas, correr `docs/sql/rls_checks.sql`.
+Esquema en `migrations/` (`0001_init.sql`, `0002_seed_content.sql`, `0003_carousel_slides.sql`). RLS activo en todas las tablas: `anon` solo lee contenido activo; `admin_users`, `leads` y `media_assets` son exclusivas del backend. Puesta en marcha, Storage y verificación: `docs/supabase-setup.md`. Tras cualquier cambio de esquema o políticas, correr `docs/sql/rls_checks.sql`.
 
 ## Auth del CMS
 `axum-login` + `tower-sessions` + `tower-sessions-sqlx-store`. Roles `owner` y `editor`. Cookies HttpOnly, Secure, SameSite=Strict.
@@ -28,7 +28,8 @@ Askama + HTMX + Tailwind v4, estilo de `DESIGN.md`. Cada guardado de ajustes, se
 ## Sitio publico
 - Rutas canonicas: `/` y `/{slug}` de cada servicio activo (`/desarrollo-de-software`, ...). `/servicios/{slug}` redirige 301. Las rutas fijas (`/admin`, `/static`, `/healthz`, `/politica-de-datos`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`) ganan al comodin; sus nombres son slugs reservados.
 - Plantillas: `templates/public/{home,service,policy}.html` sobre `base.html`. Estilos en `static/css/site.css` (sin `<style>` ni `style=`), JS de portada en `static/js/home.js`, fuentes autoalojadas en `static/fonts/` (OFL, CSP `font-src 'self'`).
-- Todo sale de la cache: `site_settings`, `services` y `page_sections` (`hero`, `servicios_sitio`, `servicios_codigo`, `cobertura`, `silencio`, `pico_frase`, `software_pico`). Una seccion inactiva oculta su acto. Servicios en la columna "En sitio": `ON_SITE_SLUGS` en `handlers/public.rs`; el destacado cierra "En codigo".
+- Carrusel de portada: tabla `carousel_slides` (RLS: `anon` solo lee activas), editable en `/admin/carousel` (permiso de secciones; subir/bajar, activar, eliminar). Encabezado desde la seccion `carrusel`. Scroll-snap nativo en `site.css`; controles, indicadores, teclado y arrastre en `static/js/home.js`.
+- Todo sale de la cache: `site_settings`, `services`, `page_sections` y `carousel_slides` (`hero`, `servicios_sitio`, `servicios_codigo`, `cobertura`, `silencio`, `pico_frase`, `software_pico`). Una seccion inactiva oculta su acto. Servicios en la columna "En sitio": `ON_SITE_SLUGS` en `handlers/public.rs`; el destacado cierra "En codigo".
 - WhatsApp: componente `templates/components/whatsapp.html`; el enlace lo arma `SiteCache::whatsapp_link_for` (numero y mensaje de `site_settings`). SEO/GEO en `services/seo.rs` (JSON-LD `ProfessionalService` y `Service`, `@id` fijo `https://syscore.co/#organization`) y `handlers/seo.rs`.
 
 ## Seguridad

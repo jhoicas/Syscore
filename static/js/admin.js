@@ -28,6 +28,9 @@
       var input = document.getElementById("image_url");
       if (input) {
         input.value = pick.getAttribute("data-pick-url");
+        // Formularios con texto alternativo propio (carrusel): se completa si esta vacio.
+        var alt = document.getElementById("alt_text");
+        if (alt && !alt.value.trim()) alt.value = pick.getAttribute("data-pick-alt") || "";
         setPreview(input.value);
         input.focus();
       }

@@ -76,7 +76,7 @@ Dominio: `fly certs add syscore.co` y el DNS en Cloudflare (ver más abajo).
 
 ## Checklist de lanzamiento
 
-1. **Migraciones en Supabase**: aplicar `migrations/0001_init.sql` y `0002_seed_content.sql` en ese orden; después correr `docs/sql/rls_checks.sql` (todas las pruebas deben pasar). Guía: `docs/supabase-setup.md`.
+1. **Migraciones en Supabase**: aplicar `migrations/0001_init.sql`, `0002_seed_content.sql` y `0003_carousel_slides.sql` en ese orden; después correr `docs/sql/rls_checks.sql` (todas las pruebas deben pasar). Guía: `docs/supabase-setup.md`.
 2. **Bucket `syscore-media`**: ejecutar `docs/sql/storage_bucket.sql` (público para leer, escritura solo con `service_role`).
 3. **Secretos** cargados en la plataforma (tabla de variables). Verificar que `.env` no está en git.
 4. **Build**: `docker build -t syscore-web .` termina sin errores y la imagen arranca.

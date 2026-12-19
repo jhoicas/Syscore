@@ -1,6 +1,6 @@
 //! Paginas publicas. Todo se sirve desde la cache en memoria: cero consultas por visita.
 use crate::error::{AppError, AppResult};
-use crate::models::{PageSection, Service};
+use crate::models::{CarouselSlide, PageSection, Service};
 use crate::services::cache::SiteCache;
 use crate::services::seo::{self, SeoMeta};
 use crate::state::AppState;
@@ -14,6 +14,10 @@ use axum::{
 const FALLBACK_COMPANY: &str = "SYSCORE S.A.S.";
 /// Un solo rotulo de accion en todo el sitio.
 const DEFAULT_CTA: &str = "Escribir por WhatsApp";
+const DEFAULT_SECONDARY_CTA: &str = "Ver lo que se instala";
+const DEFAULT_CAROUSEL_TITLE: &str = "Pilares de ingeniería";
+const DEFAULT_CAROUSEL_LABEL: &str = "Lo que construimos y mantenemos";
+const INFRA_SLUG: &str = "infraestructura-ti-redes";
 const DEFAULT_LABEL_SITIO: &str = "En sitio";
 const DEFAULT_LABEL_CODIGO: &str = "En código";
 /// Servicios de instalacion fisica (columna "En sitio"). Los demas, salvo el destacado, van a "En código".
@@ -37,6 +41,9 @@ pub struct Hero {
     pub image: Option<String>,
     pub cta_label: String,
     pub cta_href: String,
+    /// CTA sobrio de la mitad "En sitio" (mismo peso visual que el verde de la otra mitad). Vacio = sin boton.
+    pub secondary_label: String,
+    pub secondary_href: String,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -97,6 +104,31 @@ pub struct Peak {
     pub image_logic: Option<String>,
 }
 
+/// Boton opcional de una diapositiva: `external` abre en otra pestana (https:// y WhatsApp).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SlideCta {
+    pub label: String,
+    pub href: String,
+    pub external: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct SlideView {
+    pub eyebrow: String,
+    pub title: String,
+    pub body: String,
+    pub image: Option<String>,
+    pub alt: String,
+    pub cta: Option<SlideCta>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Carousel {
+    pub label: String,
+    pub title: String,
+    pub slides: Vec<SlideView>,
+}
+
 #[derive(Template)]
 #[template(path = "public/home.html")]
 pub struct HomeTemplate {
@@ -110,6 +142,9 @@ pub struct HomeTemplate {
     pub lead_interest: String,
     pub label_sitio: String,
     pub label_codigo: String,
+    /// Metadato tecnico de cada mitad: titulos reales de sus servicios, en una linea.
+    pub meta_sitio: String,
+    pub meta_codigo: String,
     pub hero: Hero,
     pub services_left: ServiceColumn,
     pub services_right: ServiceColumn,
@@ -117,6 +152,7 @@ pub struct HomeTemplate {
     pub coverage: Option<Coverage>,
     pub quiet: Option<Quiet>,
     pub peak: Option<Peak>,
+    pub carousel: Option<Carousel>,
 }
 
 #[derive(Template)]
@@ -176,6 +212,48 @@ fn clean_opt(value: &Option<String>) -> Option<String> {
 /// Una linea de texto por elemento, sin lineas vacias.
 fn lines(text: &str) -> Vec<String> {
     text.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect()
+}
+
+/// Diapositiva lista para pintar. El boton lleva `cta_url` o, sin URL, WhatsApp con el titulo como tema.
+fn slide_view(cache: &SiteCache, slide: &CarouselSlide) -> SlideView {
+    let image = clean_opt(&slide.image_url).filter(|_| !slide.alt_text.trim().is_empty());
+    let cta = clean_opt(&slide.cta_label).and_then(|label| {
+        let href = match clean_opt(&slide.cta_url) {
+            Some(url) => url,
+            None => cache.whatsapp_link_for(&slide.title),
+        };
+        if href.is_empty() {
+            return None;
+        }
+        let external = href.starts_with("https://");
+        Some(SlideCta { label, href, external })
+    });
+    SlideView {
+        eyebrow: slide.eyebrow.trim().to_string(),
+        title: slide.title.trim().to_string(),
+        body: slide.body.trim().to_string(),
+        alt: if image.is_some() { slide.alt_text.trim().to_string() } else { String::new() },
+        image,
+        cta,
+    }
+}
+
+/// El carrusel solo existe con al menos una diapositiva activa; su encabezado viene de la seccion `carrusel`.
+fn carousel(cache: &SiteCache) -> Option<Carousel> {
+    if cache.slides.is_empty() {
+        return None;
+    }
+    let head = cache.section("carrusel");
+    Some(Carousel {
+        label: head.and_then(|s| clean_opt(&s.subtitle)).unwrap_or_else(|| DEFAULT_CAROUSEL_LABEL.into()),
+        title: head.map(|s| s.title.trim().to_string()).filter(|t| !t.is_empty()).unwrap_or_else(|| DEFAULT_CAROUSEL_TITLE.into()),
+        slides: cache.slides.iter().map(|s| slide_view(cache, s)).collect(),
+    })
+}
+
+/// Titulos de una lista de servicios, separados por " · " (el CSS los recorta a una linea).
+fn meta_line<'a>(titles: impl Iterator<Item = &'a str>) -> String {
+    titles.collect::<Vec<_>>().join(" · ")
 }
 
 /// Parte un titular de dos frases ("Lo que se instala. Lo que se programa.") en sus dos mitades.
@@ -244,6 +322,7 @@ pub fn build_home(cache: &SiteCache, base_url: &str) -> HomeTemplate {
                 image: clean_opt(&sec.image_url),
                 cta_label: clean_opt(&sec.cta_label).unwrap_or_else(|| DEFAULT_CTA.into()),
                 cta_href: sec.cta_href(&wa_link).to_string(),
+                ..Default::default()
             }
         }
         None => {
@@ -256,6 +335,7 @@ pub fn build_home(cache: &SiteCache, base_url: &str) -> HomeTemplate {
                 image: None,
                 cta_label: DEFAULT_CTA.into(),
                 cta_href: wa_link.clone(),
+                ..Default::default()
             }
         }
     };
@@ -275,6 +355,19 @@ pub fn build_home(cache: &SiteCache, base_url: &str) -> HomeTemplate {
             right.push(item);
         }
     }
+    let meta_sitio = meta_line(left.iter().map(|i| i.title.as_str()));
+    let meta_codigo = meta_line(featured.map(|f| f.title.as_str()).into_iter().chain(right.iter().map(|i| i.title.as_str())));
+    let mut hero = hero;
+    hero.secondary_label = clean_opt(&sitio.and_then(|s| s.cta_label.clone())).unwrap_or_else(|| DEFAULT_SECONDARY_CTA.into());
+    hero.secondary_href = clean_opt(&sitio.and_then(|s| s.cta_url.clone())).unwrap_or_else(|| {
+        if left.iter().any(|i| i.href == format!("/{INFRA_SLUG}")) {
+            format!("/{INFRA_SLUG}")
+        } else if left.is_empty() {
+            String::new()
+        } else {
+            "#servicios".into()
+        }
+    });
     let next_service = featured.map(|f| NextService {
         title: f.title.clone(),
         text: codigo.map(|s| s.body.trim().to_string()).filter(|b| !b.is_empty()).unwrap_or_else(|| f.summary.clone()),
@@ -322,6 +415,8 @@ pub fn build_home(cache: &SiteCache, base_url: &str) -> HomeTemplate {
         lead_interest: String::new(),
         label_sitio: label_sitio.clone(),
         label_codigo: label_codigo.clone(),
+        meta_sitio,
+        meta_codigo,
         hero,
         services_left: ServiceColumn {
             label: label_sitio,
@@ -337,6 +432,7 @@ pub fn build_home(cache: &SiteCache, base_url: &str) -> HomeTemplate {
         coverage: cache.section("cobertura").map(coverage),
         quiet: cache.section("silencio").map(|s| Quiet { left: s.title.clone(), right: s.subtitle.clone().unwrap_or_default() }),
         peak,
+        carousel: carousel(cache),
     }
 }
 
@@ -440,7 +536,7 @@ pub async fn healthz() -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::SiteSettings;
+    use crate::models::{CarouselSlide, SiteSettings};
     use serde_json::json;
     use time::OffsetDateTime;
     use uuid::Uuid;
@@ -481,6 +577,22 @@ mod tests {
         }
     }
 
+    fn slide(title: &str, order: i32) -> CarouselSlide {
+        CarouselSlide {
+            id: Uuid::new_v4(),
+            eyebrow: "Infraestructura".into(),
+            title: title.into(),
+            body: "Cableado, redes y racks.".into(),
+            image_url: None,
+            alt_text: String::new(),
+            cta_label: None,
+            cta_url: None,
+            sort_order: order,
+            is_active: true,
+            updated_at: OffsetDateTime::UNIX_EPOCH,
+        }
+    }
+
     pub fn cache() -> SiteCache {
         SiteCache {
             settings: Some(SiteSettings {
@@ -502,6 +614,7 @@ mod tests {
                 service("Soporte TI", "soporte-ti-mesa-de-ayuda", 2, false),
                 service("Infraestructura TI y redes", "infraestructura-ti-redes", 3, false),
             ],
+            slides: vec![],
             sections: vec![
                 section("servicios_sitio", "Lo que se instala y se mantiene.", Some("En sitio"), ""),
                 section("servicios_codigo", "Lo que se configura y se programa.", Some("En código"), "La pieza que no viene en ninguna caja."),
@@ -517,7 +630,8 @@ mod tests {
     fn home_renders_content_from_cache() {
         let html = build_home(&cache(), BASE).render().unwrap();
         // Sin seccion `hero` manda site_settings, partido en dos titulares.
-        assert!(html.contains("<span>Lo que se instala.</span><span>Lo que se programa.</span>"), "{html}");
+        assert!(html.contains(r#"<p class="sc-display hero__title" aria-hidden="true">Lo que se instala.</p>"#), "{html}");
+        assert!(html.contains(r#"<h1 class="sr-only">Lo que se instala. Lo que se programa.</h1>"#), "{html}");
         // Enlaces a la URL canonica de cada servicio.
         assert!(html.contains(r#"href="/desarrollo-de-software""#));
         assert!(!html.contains("/servicios/"));
@@ -644,5 +758,93 @@ mod tests {
         let sec = section("cobertura", "I", None, "");
         let cov = coverage(&sec);
         assert!(cov.left_zones.is_empty() && cov.right_zones.is_empty());
+    }
+
+    #[test]
+    fn carousel_is_hidden_without_active_slides() {
+        let html = build_home(&cache(), BASE).render().unwrap();
+        assert!(!html.contains("data-carousel") && !html.contains(r#"id="pilares""#));
+    }
+
+    #[test]
+    fn carousel_renders_slides_in_order_with_image_alt_and_ctas() {
+        let mut c = cache();
+        let mut a = slide("Infraestructura TI y redes", 1);
+        a.image_url = Some("https://x.supabase.co/rack.webp".into());
+        a.alt_text = "Rack de servidores ordenado".into();
+        a.cta_label = Some("Ver el servicio".into());
+        a.cta_url = Some("/infraestructura-ti-redes".into());
+        let mut b = slide("Desarrollo <b>a medida</b>", 2);
+        b.cta_label = Some("Escribir por WhatsApp".into());
+        let sin_boton = slide("Sin boton", 3);
+        c.slides = vec![a, b, sin_boton];
+        let html = build_home(&c, BASE).render().unwrap();
+
+        assert!(html.contains(r#"id="pilares""#) && html.contains("data-carousel-track"));
+        assert_eq!(html.matches(r#"class="slide""#).count(), 3);
+        assert_eq!(html.matches("data-carousel-dot").count(), 3, "un indicador por diapositiva");
+        assert!(html.contains("data-carousel-prev") && html.contains("data-carousel-next"));
+        let pos = |t: &str| html.find(t).unwrap_or_else(|| panic!("falta {t}"));
+        assert!(pos("Infraestructura TI y redes</h3>") < pos("Sin boton</h3>"));
+        // Imagen con alt; CTA interno sin pestana nueva.
+        assert!(html.contains(r#"alt="Rack de servidores ordenado""#));
+        assert!(html.contains(r#"href="/infraestructura-ti-redes">Ver el servicio</a>"#));
+        // Sin URL, el CTA abre WhatsApp con el titulo como tema; el texto del titulo se escapa.
+        assert!(html.contains("https://wa.me/573184705573?text=") && html.contains("Desarrollo%20%3Cb%3Ea%20medida"));
+        assert!(!html.contains("<b>a medida</b>"), "titulo escapado");
+        // Encabezado por defecto cuando no existe la seccion `carrusel`.
+        assert!(html.contains("Pilares de ingeniería"));
+        // Sin imagen: placeholder sin <img>; sin etiqueta: no se inventa ninguna.
+        assert_eq!(html.matches(r#"loading="lazy" decoding="async" draggable="false""#).count(), 1);
+    }
+
+    #[test]
+    fn carousel_heading_comes_from_the_carrusel_section_and_has_no_inline_code() {
+        let mut c = cache();
+        c.slides = vec![slide("Uno", 1)];
+        c.sections.push(section("carrusel", "Lo que sostenemos", Some("Pilares"), ""));
+        let html = build_home(&c, BASE).render().unwrap();
+        assert!(html.contains("Lo que sostenemos") && html.contains(">Pilares<"));
+        let start = html.find(r#"id="pilares""#).unwrap();
+        let end = start + html[start..].find("</section>").unwrap();
+        let block = &html[start..end];
+        assert!(!block.contains("<script") && !block.contains("javascript:") && !block.contains(" style="), "{block}");
+        assert!(!block.split_whitespace().any(|w| w.starts_with("on") && w.contains('=')), "manejadores en linea: {block}");
+    }
+
+    #[test]
+    fn slide_without_whatsapp_number_gets_no_cta() {
+        let mut c = cache();
+        c.settings.as_mut().unwrap().whatsapp_number = String::new();
+        let mut s = slide("Uno", 1);
+        s.cta_label = Some("Escribir por WhatsApp".into());
+        assert!(slide_view(&c, &s).cta.is_none());
+        s.cta_url = Some("https://ejemplo.co/x".into());
+        let cta = slide_view(&c, &s).cta.unwrap();
+        assert!(cta.external && cta.href == "https://ejemplo.co/x");
+    }
+
+    #[test]
+    fn hero_halves_carry_titles_secondary_cta_and_service_meta() {
+        let html = build_home(&cache(), BASE).render().unwrap();
+        // CTA sobrio de "Lo que se instala": ruta del servicio de infraestructura.
+        assert!(html.contains(r#"class="btn btn--ghost" href="/infraestructura-ti-redes">Ver lo que se instala</a>"#), "{html}");
+        assert!(html.contains(r#"<p class="hero__meta">Infraestructura TI y redes</p>"#));
+        assert!(html.contains(r#"class="topbar""#), "barra superior movil");
+    }
+
+    /// Con `SYSCORE_RENDER_DIR` deja la portada renderizada (con carrusel) para revisarla en el navegador.
+    #[test]
+    fn home_can_be_dumped_for_visual_review() {
+        let Ok(dir) = std::env::var("SYSCORE_RENDER_DIR") else { return };
+        let mut c = cache();
+        for (i, t) in ["Desarrollo de software a medida", "Soporte TI y mesa de ayuda", "Infraestructura TI y redes", "Seguridad electrónica y CCTV", "Venta y alquiler de equipos", "Licenciamiento Microsoft 365"].iter().enumerate() {
+            let mut sl = slide(t, i as i32);
+            sl.cta_label = Some("Ver el servicio".into());
+            sl.cta_url = Some("/infraestructura-ti-redes".into());
+            c.slides.push(sl);
+        }
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(format!("{dir}/index.html"), build_home(&c, BASE).render().unwrap()).unwrap();
     }
 }

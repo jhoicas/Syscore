@@ -160,12 +160,12 @@ pub struct OrderForm {
     pub sort_order: String,
 }
 
-fn parse_order(value: &str) -> Option<i32> {
+pub(super) fn parse_order(value: &str) -> Option<i32> {
     value.trim().parse::<i32>().ok().filter(|n| (0..=100_000).contains(n))
 }
 
 /// Error de un campo de la fila: se muestra en el aviso general, sin tocar la fila.
-fn order_error() -> AppResult<Response> {
+pub(super) fn order_error() -> AppResult<Response> {
     Ok(retarget(
         error_fragment_with(StatusCode::UNPROCESSABLE_ENTITY, "El orden debe ser un número entero entre 0 y 100000.")?,
         "#flash",

@@ -1,0 +1,54 @@
+{% extends "admin/shell.html" %}
+{% block title %}{% if id.is_some() %}Editar diapositiva{% else %}Nueva diapositiva{% endif %} | Syscore Admin{% endblock %}
+{% block content %}
+<p><a class="adm-link text-sm" href="/admin/carousel" hx-boost="true">Volver al carrusel</a></p>
+<h1 class="adm-h1 mt-2">{% if id.is_some() %}Editar diapositiva{% else %}Nueva diapositiva{% endif %}</h1>
+
+<form {% if let Some(id) = id %}hx-post="/admin/carousel/{{ id }}"{% else %}hx-post="/admin/carousel"{% endif %}
+      hx-target="#form-feedback" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" class="mt-8 max-w-4xl">
+  <div class="grid gap-4 border-t border-line pt-6 md:grid-cols-2">
+    <div>
+      <label for="eyebrow" class="adm-label">Etiqueta técnica</label>
+      <input id="eyebrow" class="adm-input" name="eyebrow" value="{{ f.eyebrow }}" maxlength="40" aria-describedby="eyebrow_hint">
+      <span id="eyebrow_hint" class="adm-hint">Una o dos palabras. Ejemplo: Infraestructura.</span>
+    </div>
+    <div>
+      <label for="sort_order" class="adm-label">Orden</label>
+      <input id="sort_order" class="adm-input" type="number" min="0" max="100000" name="sort_order" value="{{ f.sort_order }}">
+    </div>
+    <div class="md:col-span-2">
+      <label for="title" class="adm-label">Título</label>
+      <input id="title" class="adm-input" name="title" value="{{ f.title }}" required maxlength="120">
+    </div>
+    <div class="md:col-span-2">
+      <label for="body" class="adm-label">Descripción corta</label>
+      <textarea id="body" class="adm-input min-h-28" name="body" rows="4" maxlength="400">{{ f.body }}</textarea>
+      <span class="adm-hint">Máximo 400 caracteres.</span>
+    </div>
+    <div class="md:col-span-2">{% include "admin/partials/media_picker.html" %}</div>
+    <div class="md:col-span-2">
+      <label for="alt_text" class="adm-label">Texto alternativo de la imagen</label>
+      <input id="alt_text" class="adm-input" name="alt_text" value="{{ f.alt_text }}" maxlength="200" aria-describedby="alt_hint">
+      <span id="alt_hint" class="adm-hint">Obligatorio si hay imagen. Al elegir una de la biblioteca se completa solo.</span>
+    </div>
+    <div>
+      <label for="cta_label" class="adm-label">Rótulo del botón</label>
+      <input id="cta_label" class="adm-input" name="cta_label" value="{{ f.cta_label }}" maxlength="60" placeholder="Escribir por WhatsApp">
+      <span class="adm-hint">Vacío: la diapositiva no lleva botón.</span>
+    </div>
+    <div>
+      <label for="cta_url" class="adm-label">URL del botón</label>
+      <input id="cta_url" class="adm-input" name="cta_url" value="{{ f.cta_url }}" maxlength="2000" placeholder="Vacío: abre WhatsApp" autocomplete="off">
+      <span class="adm-hint">Una ruta como /desarrollo-de-software, https://, # o mailto:/tel:. Vacío con rótulo abre WhatsApp con el título como tema.</span>
+    </div>
+    <div class="md:col-span-2">
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_active" {% if f.is_active %}checked{% endif %}> Activa (visible en la portada)</label>
+    </div>
+  </div>
+
+  <div class="sticky bottom-0 mt-8 flex flex-col gap-3 border-t border-line bg-canvas py-4 sm:flex-row sm:items-start">
+    <button type="submit" class="adm-btn w-full sm:w-auto">{% if id.is_some() %}Guardar cambios{% else %}Crear diapositiva{% endif %}</button>
+    <div id="form-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
+  </div>
+</form>
+{% endblock %}

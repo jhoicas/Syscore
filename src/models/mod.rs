@@ -87,3 +87,19 @@ pub struct Lead {
     pub consent_timestamp: OffsetDateTime,
     pub created_at: OffsetDateTime,
 }
+
+/// Diapositiva del carrusel de la portada (`migrations/0003_carousel_slides.sql`).
+#[derive(Clone, Debug, FromRow, Serialize, Deserialize)]
+pub struct CarouselSlide {
+    pub id: Uuid,
+    pub eyebrow: String,
+    pub title: String,
+    pub body: String,
+    pub image_url: Option<String>,
+    pub alt_text: String,
+    pub cta_label: Option<String>,
+    pub cta_url: Option<String>,
+    pub sort_order: i32,
+    pub is_active: bool,
+    pub updated_at: OffsetDateTime,
+}

@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod admin_carousel;
 pub mod admin_content;
 pub mod admin_media;
 pub mod admin_people;

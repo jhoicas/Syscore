@@ -1,7 +1,7 @@
 //! Validacion de los formularios del panel. Funciones puras: devuelven los datos
 //! limpios o la lista de mensajes que se muestran al usuario (en espanol).
 use crate::models::SiteSettings;
-use crate::repositories::{page_sections::PageSectionInput, services::ServiceInput};
+use crate::repositories::{carousel_slides::CarouselSlideInput, page_sections::PageSectionInput, services::ServiceInput};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 
@@ -421,6 +421,71 @@ impl SectionForm {
 }
 
 // ---------------------------------------------------------------------------
+// Carrusel de la portada
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct SlideForm {
+    pub eyebrow: String,
+    pub title: String,
+    pub body: String,
+    pub image_url: String,
+    pub alt_text: String,
+    pub cta_label: String,
+    pub cta_url: String,
+    pub sort_order: String,
+    pub is_active: Option<String>,
+}
+
+impl SlideForm {
+    pub fn validate(&self) -> FormResult<CarouselSlideInput> {
+        let mut errors = Vec::new();
+        let eyebrow = clean(&self.eyebrow);
+        max_len(&mut errors, "La etiqueta", &eyebrow, 40);
+        let title = required(&mut errors, "El título", &self.title, 120);
+        let body = clean(&self.body);
+        max_len(&mut errors, "La descripción", &body, 400);
+        let image_url = validate_image_url(&self.image_url).unwrap_or_else(|e| {
+            errors.push(e);
+            None
+        });
+        let alt_text = clean(&self.alt_text);
+        max_len(&mut errors, "El texto alternativo", &alt_text, 200);
+        if image_url.is_some() && alt_text.is_empty() {
+            errors.push("El texto alternativo es obligatorio cuando la diapositiva tiene imagen.".into());
+        }
+        let cta_label = optional(&self.cta_label);
+        if let Some(l) = &cta_label {
+            max_len(&mut errors, "El rótulo del botón", l, 60);
+        }
+        let cta_url = validate_cta_url(&self.cta_url).unwrap_or_else(|e| {
+            errors.push(e);
+            None
+        });
+        if cta_url.is_some() && cta_label.is_none() {
+            errors.push("Si define una URL para el botón, escriba también su rótulo.".into());
+        }
+        let sort_order = parse_sort_order(&mut errors, &self.sort_order);
+        if !errors.is_empty() {
+            return Err(errors);
+        }
+        Ok(CarouselSlideInput {
+            eyebrow,
+            title,
+            body,
+            // Sin imagen no hay texto alternativo que guardar.
+            alt_text: if image_url.is_some() { alt_text } else { String::new() },
+            image_url,
+            cta_label,
+            cta_url,
+            sort_order,
+            is_active: checked(&self.is_active),
+        })
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Administradores y leads
 // ---------------------------------------------------------------------------
 
@@ -670,5 +735,62 @@ mod tests {
         assert_eq!(parse_lead_status("nuevo"), Some("nuevo"));
         assert_eq!(parse_lead_status(" cerrado "), Some("cerrado"));
         assert_eq!(parse_lead_status("borrado'; --"), None);
+    }
+
+    fn slide_form() -> SlideForm {
+        SlideForm {
+            eyebrow: "Software".into(),
+            title: "Desarrollo a medida".into(),
+            body: "Sistemas sobre las reglas de su empresa.".into(),
+            sort_order: "10".into(),
+            is_active: Some("on".into()),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn slide_accepts_a_minimal_valid_form() {
+        let s = slide_form().validate().unwrap();
+        assert_eq!((s.title.as_str(), s.sort_order, s.is_active), ("Desarrollo a medida", 10, true));
+        assert!(s.image_url.is_none() && s.cta_url.is_none() && s.alt_text.is_empty());
+    }
+
+    #[test]
+    fn slide_requires_title_and_alt_text_for_images() {
+        let mut f = slide_form();
+        f.title = "  ".into();
+        f.image_url = "https://x.supabase.co/a.webp".into();
+        let errors = f.validate().unwrap_err();
+        assert!(errors.iter().any(|e| e.contains("título")), "{errors:?}");
+        assert!(errors.iter().any(|e| e.contains("alternativo")), "{errors:?}");
+        f.title = "Ok".into();
+        f.alt_text = "Rack de servidores".into();
+        assert_eq!(f.validate().unwrap().alt_text, "Rack de servidores");
+    }
+
+    #[test]
+    fn slide_rejects_bad_urls_limits_and_orphan_cta() {
+        let mut f = slide_form();
+        f.image_url = "javascript:alert(1)".into();
+        f.cta_url = "ftp://x.co".into();
+        f.eyebrow = "x".repeat(41);
+        f.body = "y".repeat(401);
+        f.sort_order = "-3".into();
+        let errors = f.validate().unwrap_err();
+        assert!(errors.len() >= 5, "{errors:?}");
+        let mut f = slide_form();
+        f.cta_url = "/desarrollo-de-software".into();
+        assert!(f.validate().unwrap_err().iter().any(|e| e.contains("rótulo")));
+        f.cta_label = "Ver el servicio".into();
+        assert_eq!(f.validate().unwrap().cta_url.as_deref(), Some("/desarrollo-de-software"));
+    }
+
+    #[test]
+    fn slide_without_image_drops_alt_text_and_inactive_when_unchecked() {
+        let mut f = slide_form();
+        f.alt_text = "sobrante".into();
+        f.is_active = None;
+        let s = f.validate().unwrap();
+        assert!(s.alt_text.is_empty() && !s.is_active);
     }
 }

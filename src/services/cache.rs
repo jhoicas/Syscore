@@ -4,7 +4,7 @@
 //! CMS guarda un cambio se llama `refresh_cache(&pool)`: recarga todo desde
 //! Postgres FUERA del candado y luego intercambia el contenido con una
 //! escritura breve, de modo que las lecturas nunca esperan a la base de datos.
-use crate::models::{PageSection, Service, SiteSettings};
+use crate::models::{CarouselSlide, PageSection, Service, SiteSettings};
 use crate::repositories;
 use crate::services::whatsapp::whatsapp_link;
 use sqlx::PgPool;
@@ -19,6 +19,8 @@ pub struct SiteCache {
     pub services: Vec<Service>,
     /// Solo `is_active`, ordenadas por `sort_order`.
     pub sections: Vec<PageSection>,
+    /// Solo `is_active`, ordenadas por `sort_order` (carrusel de la portada).
+    pub slides: Vec<CarouselSlide>,
 }
 
 impl SiteCache {
@@ -72,16 +74,17 @@ impl CacheHandle {
         *self.0.write().await = data;
     }
 
-    /// Recarga `site_settings`, `services` y `page_sections` activos y los
+    /// Recarga `site_settings`, `services`, `page_sections` y `carousel_slides` activos y los
     /// publica de forma atomica. Si la base falla, la cache anterior sigue
     /// sirviendo (no queda vacia).
     pub async fn refresh_cache(&self, pool: &PgPool) -> sqlx::Result<()> {
-        let (settings, services, sections) = tokio::try_join!(
+        let (settings, services, sections, slides) = tokio::try_join!(
             repositories::site_settings::get(pool),
             repositories::services::list_active(pool),
             repositories::page_sections::list_active(pool),
+            repositories::carousel_slides::list_active(pool),
         )?;
-        self.replace(SiteCache { settings, services, sections }).await;
+        self.replace(SiteCache { settings, services, sections, slides }).await;
         tracing::info!("cache de contenido actualizada");
         Ok(())
     }
@@ -138,6 +141,7 @@ mod tests {
                 settings: Some(settings()),
                 services: vec![service("desarrollo-de-software", 1)],
                 sections: vec![],
+                slides: vec![],
             })
             .await;
         let snap = cache.snapshot().await;

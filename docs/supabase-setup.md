@@ -8,6 +8,7 @@ Guía exacta, en orden, para dejar la base de Syscore funcionando. Todo lo de es
 |---|---|
 | `migrations/0001_init.sql` | Tablas, restricciones, índices, RLS y privilegios |
 | `migrations/0002_seed_content.sql` | Ajustes, 6 servicios y 7 secciones de la portada |
+| `migrations/0003_carousel_slides.sql` | Tabla `carousel_slides` (RLS), seccion `carrusel` y 6 diapositivas iniciales |
 | `docs/sql/storage_bucket.sql` | Bucket público `syscore-media` (se ejecuta una vez, a mano) |
 | `docs/sql/rls_checks.sql` | 44 pruebas de seguridad del esquema |
 | `src/bin/seed_owner.rs` | Crea el primer usuario `owner` (**sin verificar**: no compilado) |
@@ -74,7 +75,7 @@ sqlx migrate run
 sqlx migrate info
 ```
 
-`migrate info` debe mostrar `0001` y `0002` como aplicadas.
+`migrate info` debe mostrar `0001`, `0002` y `0003` como aplicadas.
 
 **Alternativa:** cuando `main.rs` llame a `sqlx::migrate!("./migrations")` al arrancar, las migraciones se aplican solas al iniciar el servidor. No mezcles ambos caminos con el editor SQL del panel, porque `sqlx` no reconocería lo que se pegó a mano.
 

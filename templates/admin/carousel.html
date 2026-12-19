@@ -1,0 +1,32 @@
+{% extends "admin/shell.html" %}
+{% block title %}Carrusel | Syscore Admin{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="adm-h1">Carrusel</h1>
+    <p class="mt-1 max-w-2xl text-ink-soft">Diapositivas del carrusel técnico de la portada. Los cambios se ven al instante en el sitio. El encabezado se edita en Portada, sección con clave <code>carrusel</code>.</p>
+  </div>
+  <a href="/admin/carousel/new" class="adm-btn w-full sm:w-auto">Nueva diapositiva</a>
+</div>
+<div id="flash" class="mt-4" aria-live="polite"></div>
+
+{% if slides.is_empty() %}
+<p class="mt-8 border-t border-line pt-6 text-ink-soft">Aún no hay diapositivas. La portada oculta el carrusel mientras no haya ninguna activa.</p>
+{% else %}
+<div class="relative mt-8 overflow-x-auto border-t border-line">
+  <table class="w-full min-w-[48rem] border-collapse">
+    <thead>
+      <tr class="border-b border-line">
+        <th scope="col" class="adm-th">Orden</th>
+        <th scope="col" class="adm-th">Diapositiva</th>
+        <th scope="col" class="adm-th">Estado</th>
+        <th scope="col" class="adm-th"><span class="sr-only">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for s in slides %}{% include "admin/partials/slide_row.html" %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

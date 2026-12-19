@@ -62,7 +62,8 @@ pub async fn update_alt(pool: &PgPool, id: Uuid, alt_text: &str) -> sqlx::Result
 pub async fn used_by(pool: &PgPool, url: &str) -> sqlx::Result<Vec<String>> {
     sqlx::query_scalar(
         "select title from public.services where image_url = $1 \
-         union all select title from public.page_sections where image_url = $1",
+         union all select title from public.page_sections where image_url = $1 \
+         union all select title from public.carousel_slides where image_url = $1",
     )
     .bind(url)
     .fetch_all(pool)

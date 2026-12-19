@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Pruebas de seguridad del esquema (RLS, privilegios y restricciones)
 --
--- Ejecutar DESPUES de aplicar 0001 y 0002, con un rol que pueda hacer SET ROLE
+-- Ejecutar DESPUES de aplicar 0001, 0002 y 0003, con un rol que pueda hacer SET ROLE
 -- (postgres en Supabase o en una base local):
 --
 --   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docs/sql/rls_checks.sql
@@ -47,6 +47,8 @@ insert into public.services (title, slug, summary, is_active)
   values ('tmp inactivo', 'tmp-inactivo', 'tmp', false);
 insert into public.page_sections (section_key, title, is_active)
   values ('tmp_inactiva', 'tmp', false);
+insert into public.carousel_slides (title, is_active)
+  values ('tmp inactiva', false);
 
 do $$
 declare r text;
@@ -72,6 +74,11 @@ begin
     perform pg_temp.expect_error(r, $s$update public.services set title = 'hack'$s$, '42501', r || ' no actualiza services');
     perform pg_temp.expect_error(r, $s$update public.site_settings set whatsapp_number = '573000000000'$s$, '42501', r || ' no actualiza site_settings');
     perform pg_temp.expect_error(r, $s$delete from public.page_sections$s$, '42501', r || ' no borra page_sections');
+    -- carousel_slides (0003): solo lectura de lo activo
+    perform pg_temp.expect_count(r, $s$select count(*) from public.carousel_slides where title = 'tmp inactiva'$s$, 0, r || ' no ve diapositivas inactivas');
+    perform pg_temp.expect_error(r, $s$insert into public.carousel_slides (title) values ('hack')$s$, '42501', r || ' no inserta carousel_slides');
+    perform pg_temp.expect_error(r, $s$update public.carousel_slides set title = 'hack'$s$, '42501', r || ' no actualiza carousel_slides');
+    perform pg_temp.expect_error(r, $s$delete from public.carousel_slides$s$, '42501', r || ' no borra carousel_slides');
   end loop;
 end $$;
 
@@ -90,6 +97,8 @@ begin
   perform pg_temp.expect_error('postgres', $s$insert into public.services (title,slug,summary) values ('t','Slug Malo','t')$s$, '23514', 'slug invalido rechazado');
   perform pg_temp.expect_error('postgres', $s$insert into public.services (title,slug,summary) values ('t','desarrollo-de-software','t')$s$, '23505', 'slug duplicado rechazado');
   perform pg_temp.expect_error('postgres', $s$insert into public.page_sections (section_key,title) values ('hero','t')$s$, '23505', 'section_key duplicada rechazada');
+  perform pg_temp.expect_error('postgres', $s$insert into public.carousel_slides (title, image_url, alt_text) values ('t','https://x.co/a.webp','  ')$s$, '23514', 'diapositiva con imagen sin alt_text rechazada');
+  perform pg_temp.expect_error('postgres', $s$insert into public.carousel_slides (title) values ('  ')$s$, '23514', 'diapositiva sin titulo rechazada');
 end $$;
 
 -- 4. Un lead valido entra (como backend) y queda con estado y fecha de consentimiento
@@ -115,3 +124,4 @@ end $$;
 delete from public.leads         where full_name = 'tmp-lead';
 delete from public.services      where slug = 'tmp-inactivo';
 delete from public.page_sections where section_key = 'tmp_inactiva';
+delete from public.carousel_slides where title = 'tmp inactiva';

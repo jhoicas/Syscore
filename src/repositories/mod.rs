@@ -4,6 +4,7 @@
 #![allow(dead_code)]
 
 pub mod admin_users;
+pub mod carousel_slides;
 pub mod leads;
 pub mod media_assets;
 pub mod page_sections;

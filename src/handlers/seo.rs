@@ -130,6 +130,7 @@ mod tests {
                 updated_at: OffsetDateTime::UNIX_EPOCH,
             }],
             sections: vec![],
+            slides: vec![],
         }
     }
 

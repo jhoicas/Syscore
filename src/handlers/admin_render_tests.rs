@@ -1,13 +1,14 @@
 //! Renderiza cada vista del panel con datos de ejemplo: detecta errores de plantilla, de escape y de permisos en la barra.
 //! Si `SYSCORE_RENDER_DIR` esta definida, deja el HTML ahi para revisarlo en el navegador.
 use super::admin::DashboardTemplate;
+use super::admin_carousel::{CarouselTemplate, SlideFormTemplate, SlideRowTemplate};
 use super::admin_content::*;
 use super::admin_media::{MediaTemplate, MediaView};
 use super::admin_people::*;
 use super::admin_settings::{SettingsTemplate, SettingsView};
 use super::admin_ui::Shell;
 use crate::auth::AdminUser;
-use crate::models::{Lead, MediaAsset, PageSection, Service, SiteSettings};
+use crate::models::{CarouselSlide, Lead, MediaAsset, PageSection, Service, SiteSettings};
 use crate::repositories::admin_users::AdminUserRow;
 use askama::Template;
 use time::OffsetDateTime;
@@ -165,6 +166,35 @@ fn every_admin_view_renders_and_escapes_user_text() {
     let html = SectionFormTemplate { shell: Shell::new(&owner, "sections"), f: Default::default(), id: None, media: vec![] }.render().unwrap();
     assert!(html.contains(r#"name="section_key""#));
 
+    let slide = |title: &str, active: bool| CarouselSlide {
+        id: Uuid::new_v4(),
+        eyebrow: "Infra".into(),
+        title: title.into(),
+        body: "Texto".into(),
+        image_url: Some("https://x.supabase.co/a.webp".into()),
+        alt_text: "Rack \"limpio\" <ordenado>".into(),
+        cta_label: None,
+        cta_url: None,
+        sort_order: 10,
+        is_active: active,
+        updated_at: at(),
+    };
+    let slides = vec![slide("Infraestructura <b>TI</b>", true), slide("Oculta", false)];
+    let html = CarouselTemplate { shell: Shell::new(&owner, "carousel"), slides: slides.clone() }.render().unwrap();
+    assert!(html.contains("Ocultar") && html.contains("Activar") && html.contains("overflow-x-auto"));
+    assert!(html.contains("Subir") && html.contains("Bajar") && html.contains("hx-confirm"));
+    assert!(!html.contains("<b>TI</b>"), "titulo escapado");
+    save("carousel", &html);
+    assert!(SlideRowTemplate { s: slides[0].clone() }.render().unwrap().starts_with("<tr id=\"slide-"));
+    let html = SlideFormTemplate { shell: Shell::new(&owner, "carousel"), f: (&slides[0]).into(), id: Some(slides[0].id), media: vec![asset()] }.render().unwrap();
+    for field in ["eyebrow", "title", "body", "image_url", "alt_text", "cta_label", "cta_url", "sort_order", "is_active"] {
+        assert!(html.contains(&format!(r#"name="{field}""#)), "falta el campo {field}");
+    }
+    assert!(html.contains("data-pick-alt") && html.contains(&format!(r#"hx-post="/admin/carousel/{}""#, slides[0].id)));
+    save("carousel_form", &html);
+    let html = SlideFormTemplate { shell: Shell::new(&owner, "carousel"), f: Default::default(), id: None, media: vec![] }.render().unwrap();
+    assert!(html.contains(r#"hx-post="/admin/carousel""#) && html.contains("Crear diapositiva"));
+
     let html = MediaTemplate { shell: Shell::new(&owner, "media"), items: vec![MediaView::from(asset())] }.render().unwrap();
     assert!(html.contains(r#"hx-encoding="multipart/form-data""#) && html.contains("hx-confirm"));
     assert!(!html.contains("<ordenados>"), "alt_text escapado");
@@ -203,7 +233,7 @@ fn navigation_shows_administrators_only_to_the_owner() {
     let nav = |role: &str| Shell::new(&user(role), "panel").nav.iter().map(|n| n.href).collect::<Vec<_>>();
     assert!(nav("owner").contains(&"/admin/users"));
     assert!(!nav("editor").contains(&"/admin/users"));
-    for item in ["/admin/settings", "/admin/services", "/admin/sections", "/admin/media", "/admin/leads"] {
+    for item in ["/admin/settings", "/admin/services", "/admin/sections", "/admin/carousel", "/admin/media", "/admin/leads"] {
         assert!(nav("editor").contains(&item), "el editor ve {item}");
     }
     let html = DashboardTemplate {

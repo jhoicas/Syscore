@@ -153,6 +153,7 @@ mod tests {
                     updated_at: time::OffsetDateTime::UNIX_EPOCH,
                 }],
                 sections: vec![],
+                slides: vec![],
             })
             .await;
         let state = AppState { pool: pool.clone(), cache: cache.clone(), config: cfg.clone(), storage };
@@ -467,7 +468,7 @@ mod tests {
         let app = app().await;
         let editor = login(&app, EDITOR_EMAIL).await;
         // Pasan la guarda de permisos; la base no existe, asi que el handler falla despues (500), nunca 403 ni login.
-        for uri in ["/admin/settings", "/admin/services", "/admin/sections", "/admin/media", "/admin/leads"] {
+        for uri in ["/admin/settings", "/admin/services", "/admin/sections", "/admin/carousel", "/admin/media", "/admin/leads"] {
             let res = app.clone().oneshot(authed(Method::GET, uri, &editor)).await.unwrap();
             assert_ne!(res.status(), StatusCode::FORBIDDEN, "el editor debe poder entrar a {uri}");
             assert!(!res.status().is_redirection(), "{uri} no debe mandar al login con sesion");
@@ -482,7 +483,7 @@ mod tests {
     async fn every_new_admin_route_requires_a_session() {
         let app = app().await;
         let id = Uuid::new_v4();
-        let gets = ["/admin/settings", "/admin/services", "/admin/services/new", "/admin/sections", "/admin/sections/new", "/admin/media"];
+        let gets = ["/admin/settings", "/admin/services", "/admin/services/new", "/admin/sections", "/admin/sections/new", "/admin/carousel", "/admin/carousel/new", "/admin/media"];
         for uri in gets {
             let res = app.clone().oneshot(get(uri)).await.unwrap();
             assert!(res.status().is_redirection(), "GET {uri} sin sesion debe redirigir");
@@ -492,6 +493,12 @@ mod tests {
             "/admin/services".to_string(),
             format!("/admin/services/{id}/active"),
             "/admin/sections".to_string(),
+            "/admin/carousel".to_string(),
+            format!("/admin/carousel/{id}"),
+            format!("/admin/carousel/{id}/active"),
+            format!("/admin/carousel/{id}/order"),
+            format!("/admin/carousel/{id}/move"),
+            format!("/admin/carousel/{id}/delete"),
             "/admin/media".to_string(),
             format!("/admin/media/{id}/delete"),
             format!("/admin/leads/{id}/status"),
@@ -742,5 +749,61 @@ mod tests {
             let path = url.split('"').next().unwrap();
             assert!(root.join(path.trim_start_matches('/')).is_file(), "@font-face apunta a {path}");
         }
+    }
+    fn test_slide(title: &str, active: bool) -> crate::models::CarouselSlide {
+        crate::models::CarouselSlide {
+            id: Uuid::new_v4(),
+            eyebrow: "Software".into(),
+            title: title.into(),
+            body: "Descripcion corta".into(),
+            image_url: None,
+            alt_text: String::new(),
+            cta_label: None,
+            cta_url: None,
+            sort_order: 1,
+            is_active: active,
+            updated_at: time::OffsetDateTime::UNIX_EPOCH,
+        }
+    }
+
+    /// La portada refleja la cache al instante: con diapositivas activas muestra el carrusel; sin ellas, lo oculta.
+    #[tokio::test]
+    async fn home_carousel_follows_the_cache_and_hides_when_empty() {
+        let (app, cache) = app_parts(Arc::new(MemoryStorage::new())).await;
+        let html = body_text(app.clone().oneshot(get("/")).await.unwrap()).await;
+        assert!(!html.contains("data-carousel-track"), "sin diapositivas no hay carrusel");
+
+        let mut snap = cache.snapshot().await;
+        // `refresh_cache` solo carga activas: aqui se simula el mismo contrato.
+        snap.slides = [test_slide("Pilar visible", true), test_slide("Pilar oculto", false)].into_iter().filter(|s| s.is_active).collect();
+        cache.replace(snap).await;
+        let html = body_text(app.clone().oneshot(get("/")).await.unwrap()).await;
+        assert!(html.contains("data-carousel-track") && html.contains("Pilar visible"));
+        assert!(!html.contains("Pilar oculto"), "las inactivas no salen");
+
+        let mut snap = cache.snapshot().await;
+        snap.slides.clear();
+        cache.replace(snap).await;
+        let html = body_text(app.oneshot(get("/")).await.unwrap()).await;
+        assert!(!html.contains("data-carousel-track") && !html.contains("Pilar visible"));
+    }
+
+    /// El carrusel usa scroll-snap nativo, controles con area tactil de 44px y JS externo con teclado.
+    #[test]
+    fn carousel_assets_use_native_snap_and_touch_targets() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let css = std::fs::read_to_string(root.join("static/css/site.css")).unwrap();
+        assert!(css.contains("scroll-snap-type: x mandatory") && css.contains("scroll-snap-align:start"));
+        for rule in [".rail__btn {", ".rail__dot {"] {
+            let block = css.split(rule).nth(1).unwrap_or_else(|| panic!("falta {rule}")).split('}').next().unwrap();
+            assert!(block.contains("width: 2.75rem") && block.contains("height: 2.75rem"), "{rule} debe medir 44px: {block}");
+        }
+        assert!(css.contains(".slide__cta") && css.contains("min-height: 2.75rem"));
+        assert!(!css.contains("box-shadow") && !css.contains("text-shadow"), "sin sombras ni brillos");
+        let js = std::fs::read_to_string(root.join("static/js/home.js")).unwrap();
+        for needle in ["data-carousel-prev", "data-carousel-next", "data-carousel-dot", "ArrowLeft", "ArrowRight"] {
+            assert!(js.contains(needle), "home.js debe manejar {needle}");
+        }
+        assert!(!js.contains("eval(") && !js.contains("new Function"));
     }
 }

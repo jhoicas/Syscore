@@ -31,7 +31,7 @@ pub fn role_label(role: Role) -> &'static str {
 }
 
 impl Shell {
-    /// `active`: clave de la seccion actual (`panel`, `settings`, `services`, `sections`, `media`, `leads`, `users`).
+    /// `active`: clave de la seccion actual (`panel`, `settings`, `services`, `sections`, `carousel`, `media`, `leads`, `users`).
     pub fn new(user: &AdminUser, active: &str) -> Self {
         let is_owner = user.role == Role::Owner;
         let mut items: Vec<(&str, &'static str, &'static str)> = vec![
@@ -39,6 +39,7 @@ impl Shell {
             ("settings", "/admin/settings", "Ajustes y WhatsApp"),
             ("services", "/admin/services", "Servicios"),
             ("sections", "/admin/sections", "Portada"),
+            ("carousel", "/admin/carousel", "Carrusel"),
             ("media", "/admin/media", "Biblioteca de imágenes"),
             ("leads", "/admin/leads", "Solicitudes"),
         ];
