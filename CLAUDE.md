@@ -14,6 +14,9 @@ Rust (Axum) + Askama + HTMX + Tailwind v4 + Supabase (PostgreSQL con RLS + Stora
 Capas: `routes` -> `handlers` -> `services` (cache `Arc<RwLock<...>>` de `site_settings`, `services`, `page_sections`) -> `repositories` -> `models`.
 Versiones alineadas: sqlx 0.9, tower-sessions-sqlx-store 0.16, tower-sessions 0.15, axum-login 0.19, axum 0.8, tower-governor 0.8. Cambiar una exige revisar las demas.
 
+## Base de datos
+Esquema en `migrations/` (`0001_init.sql`, `0002_seed_content.sql`). RLS activo en todas las tablas: `anon` solo lee contenido activo; `admin_users`, `leads` y `media_assets` son exclusivas del backend. Puesta en marcha, Storage y verificación: `docs/supabase-setup.md`. Tras cualquier cambio de esquema o políticas, correr `docs/sql/rls_checks.sql`.
+
 ## Auth del CMS
 `axum-login` + `tower-sessions` + `tower-sessions-sqlx-store`. Roles `owner` y `editor`. Cookies HttpOnly, Secure, SameSite=Strict.
 
