@@ -1,0 +1,22 @@
+<footer class="site-foot">
+  <div class="site-foot__grid">
+    <div>
+      <p class="site-foot__name">{{ company_name }}</p>
+      {% if !city.is_empty() %}<p>{{ city }}</p>{% endif %}
+      <p>Atendemos en Cali, Yumbo, Palmira y Jamundí.</p>
+      {% if !email.is_empty() %}<p><a href="mailto:{{ email }}">{{ email }}</a></p>{% endif %}
+    </div>
+    {% if !nav.is_empty() %}
+    <nav aria-label="Servicios">
+      <p class="sc-label">Servicios</p>
+      <ul>
+        {% for item in nav %}<li><a href="{{ item.href }}">{{ item.title }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+    <nav aria-label="Legal">
+      <p class="sc-label">Legal</p>
+      <ul><li><a href="/politica-de-datos">Política de tratamiento de datos</a></li></ul>
+    </nav>
+  </div>
+</footer>

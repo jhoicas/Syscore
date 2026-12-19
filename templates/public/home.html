@@ -1,34 +1,163 @@
 {% extends "base.html" %}
-{% block title %}{{ company_name }} | Software a medida e infraestructura TI en Cali{% endblock %}
-{% block description %}{{ hero_subtitle }}{% endblock %}
+{%- import "components/whatsapp.html" as wa -%}
 {% block body %}
-<main>
-  <section aria-labelledby="hero-title">
-    <h1 id="hero-title">{{ hero_title }}</h1>
-    <p>{{ hero_subtitle }}</p>
-    {% if !wa_link.is_empty() %}{% include "components/whatsapp_cta.html" %}{% endif %}
+{# Divisor-calibrador: cromo de la gramatica. Lo mueve static/js/home.js con --split-n y --prog. #}
+<div class="divider" data-sc-verify-state="s50p0" aria-hidden="true">
+  <div class="divider__line">
+    <span class="sc-label divider__l">{{ label_sitio }}</span>
+    <span class="sc-label divider__r">{{ label_codigo }}</span>
+  </div>
+</div>
+
+<main id="top">
+
+  {# 1 · PORTADA: dos titulares a la vez, 50/50. #}
+  <section class="hero" id="hero" data-sc-act="pin" data-sc-span="1.7" aria-label="Portada">
+    <div data-sc-stage>
+      <div class="hero__bg" aria-hidden="true">
+        <div class="h-l">{% if let Some(img) = hero.image %}<div class="ph ph--img"><img src="{{ img }}" alt="" decoding="async" fetchpriority="high"></div>{% else %}<div class="ph"></div>{% endif %}</div>
+        <div class="h-r">{% if hero.image.is_none() %}<div class="ph"></div>{% endif %}</div>
+      </div>
+      <div class="brand">{{ company_name }}{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</div>
+      <div class="hero__copy" data-sc-cue="0 1 0 0.3">
+        <h1 class="sc-display hero__title"><span>{{ hero.title_left }}</span>{% if !hero.title_right.is_empty() %}<span>{{ hero.title_right }}</span>{% endif %}</h1>
+        <div class="hero__side">
+          <p>{{ hero.side_left }}</p>
+        </div>
+        <div class="hero__side hero__side--r">
+          {% if !hero.side_right.is_empty() %}<p>{{ hero.side_right }}</p>{% endif %}
+          {% if !hero.cta_href.is_empty() %}{{ wa::button(hero.cta_href, hero.cta_label) }}{% endif %}
+        </div>
+      </div>
+    </div>
   </section>
 
-  {% if !services.is_empty() %}
-  <section aria-labelledby="servicios-title" id="servicios">
-    <h2 id="servicios-title">Servicios</h2>
-    <ul>
-      {% for service in services %}
-      <li>
-        <h3><a href="/servicios/{{ service.slug }}">{{ service.title }}</a></h3>
-        <p>{{ service.summary }}</p>
-      </li>
-      {% endfor %}
-    </ul>
+  {# 2 · SERVICIOS: cada mitad con su lista y su contacto. #}
+  {% if !services_left.items.is_empty() || !services_right.items.is_empty() || next_service.is_some() %}
+  <section class="svc" id="servicios" data-sc-act="flow" aria-labelledby="svc-t">
+    <h2 id="svc-t" class="sr-only">Servicios de {{ company_name }}</h2>
+    <div class="cols">
+      <div class="col col--l">
+        <div class="sc-stack" data-sc-in data-sc-stagger="70">
+          <p class="sc-label">{{ services_left.label }}</p>
+          {% if !services_left.heading.is_empty() %}<h3 class="sc-display sc-display--md">{{ services_left.heading }}</h3>{% endif %}
+          {% for item in services_left.items %}
+          <article class="svc-item">
+            <h4><a href="{{ item.href }}">{{ item.title }}</a></h4>
+            <p>{{ item.summary }}</p>
+            {% if !item.wa_href.is_empty() %}{{ wa::link(item.wa_href, cta_label) }}{% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col col--r">
+        <div class="sc-stack" data-sc-in data-sc-stagger="70">
+          <p class="sc-label">{{ services_right.label }}</p>
+          {% if !services_right.heading.is_empty() %}<h3 class="sc-display sc-display--md">{{ services_right.heading }}</h3>{% endif %}
+          {% for item in services_right.items %}
+          <article class="svc-item">
+            <h4><a href="{{ item.href }}">{{ item.title }}</a></h4>
+            <p>{{ item.summary }}</p>
+            {% if !item.wa_href.is_empty() %}{{ wa::link(item.wa_href, cta_label) }}{% endif %}
+          </article>
+          {% endfor %}
+          {% if let Some(next) = next_service %}
+          <article class="svc-item svc-item--next">
+            <h4><a href="{{ next.href }}">{{ next.title }}</a></h4>
+            <p>{{ next.text }}</p>
+          </article>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </section>
   {% endif %}
 
-  <section aria-labelledby="contacto-title" id="contacto">
-    <h2 id="contacto-title">Cuentenos que necesita</h2>
-    {% include "components/lead_form.html" %}
+  {# 3 · COBERTURA: barrios y municipios reales. #}
+  {% if let Some(cov) = coverage %}
+  <section class="cov" id="cobertura" data-sc-act="pin" data-sc-span="2.4" aria-label="Cobertura">
+    <div data-sc-stage>
+      <div class="cols">
+        <div class="col col--l">
+          <h3 class="sc-display" data-sc-cue="0 0.92 0 0.12" data-sc-kinetic="lines">{{ cov.left_title }}</h3>
+          <ul data-sc-cue="0.04 0.92 0.16 0.12">
+            {% for z in cov.left_zones %}<li>{{ z.name }}</li>{% endfor %}
+          </ul>
+          {% if let Some(img) = cov.image_left %}<figure class="ph ph--img" data-sc-reveal="left" data-sc-reveal-at="0.04 0.4" aria-hidden="true"><img src="{{ img }}" alt="" loading="lazy" decoding="async"></figure>{% else %}<figure class="ph" data-sc-reveal="left" data-sc-reveal-at="0.04 0.4" aria-hidden="true"></figure>{% endif %}
+        </div>
+        <div class="col col--r">
+          <h3 class="sc-display" data-sc-cue="0 0.92 0 0.12" data-sc-kinetic="lines">{{ cov.right_title }}</h3>
+          <ul data-sc-cue="0.04 0.92 0.16 0.12">
+            {% for z in cov.right_zones %}<li>{{ z.name }}{% if let Some(note) = z.note %}<span>{{ note }}</span>{% endif %}</li>{% endfor %}
+          </ul>
+          {% if cov.image_left.is_none() %}<figure class="ph" data-sc-reveal="right" data-sc-reveal-at="0.04 0.4" aria-hidden="true"></figure>{% endif %}
+        </div>
+      </div>
+    </div>
   </section>
+  {% endif %}
+
+  {# 4 · SILENCIO: una frase por lado, mucho aire. #}
+  {% if let Some(q) = quiet %}
+  <section class="quiet" id="silencio" data-sc-act="flow" aria-label="Pausa">
+    <div class="cols">
+      <div class="col col--l"><p data-sc-in>{{ q.left }}</p></div>
+      <div class="col col--r"><p data-sc-in>{{ q.right }}</p></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# 5 · PICO Y CIERRE: el divisor cruza, la frase se vuelve codigo, gana el software. #}
+  {% if let Some(pk) = peak %}
+  <section class="peak" id="peak" data-sc-act="pin" data-sc-span="6.2" aria-labelledby="sw-t">
+    <div data-sc-stage>
+
+      {# capa derecha: lo logico (suelo completo) #}
+      <div class="pane pane--logic">
+        {% if !pk.code.is_empty() %}<p class="stmt stmt--code" aria-hidden="true" data-sc-cue="0 0.62 0 0.14">{{ pk.code }}</p>{% endif %}
+        {% if let Some(img) = pk.image_logic %}<div class="ph ph--img logic-ph" aria-hidden="true" data-sc-cue="0.58"><img src="{{ img }}" alt="" loading="lazy" decoding="async"></div>{% else %}<div class="ph logic-ph" aria-hidden="true" data-sc-cue="0.58"></div>{% endif %}
+        <div class="logic">
+          <p class="sc-label" data-sc-cue="0 1 0 0">{{ pk.label }}</p>
+          <h2 id="sw-t" class="sc-display" data-sc-cue="0 1 0 0">{{ pk.title }}</h2>
+          <p class="lede" data-sc-cue="0 1 0 0">{{ pk.lede }}</p>
+          <ul>
+            {% for b in pk.bullets %}<li data-sc-cue="{{ b.cue }}">{{ b.text }}</li>{% endfor %}
+          </ul>
+          {% if !pk.cta_href.is_empty() %}{{ wa::button_cue(pk.cta_href, pk.cta_label, "0.78") }}{% endif %}
+        </div>
+      </div>
+
+      {# capa izquierda: lo fisico, recortada por el divisor #}
+      <div class="pane pane--phys" aria-hidden="true">
+        {% if !pk.phrase.is_empty() %}<p class="stmt" data-sc-cue="0 0.62 0 0.14">{{ pk.phrase }}</p>{% endif %}
+        {% if let Some(img) = pk.image_phys %}<div class="ph ph--img"><img src="{{ img }}" alt="" loading="lazy" decoding="async"></div>{% else %}<div class="ph"></div>{% endif %}
+      </div>
+
+      <div class="foot" data-sc-cue="0.8">
+        <span><b>{{ company_name }}</b> {{ city }}</span>
+        <span>Cali, Yumbo, Palmira y Jamundí</span>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# CIERRE: formulario de contacto (Ley 1581 de 2012). #}
+  <section class="contact" id="contacto" aria-labelledby="contacto-title">
+    <div class="contact__grid">
+      <div>
+        <p class="sc-label">Contacto</p>
+        <h2 id="contacto-title" class="sc-display">Cuéntenos qué necesita.</h2>
+        <p class="contact__lede">Le respondemos por el medio que prefiera. También puede escribirnos directo.</p>
+        {% if !wa_link.is_empty() %}{{ wa::button(wa_link, cta_label) }}{% endif %}
+      </div>
+      {% include "components/lead_form.html" %}
+    </div>
+  </section>
+
 </main>
-<footer>
-  <p>{{ company_name }}{% if !city.is_empty() %}. {{ city }}{% endif %}</p>
-</footer>
+{% include "components/footer.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="/static/engine/scrollcraft.js" defer></script>
+<script src="/static/js/home.js" defer></script>
 {% endblock %}

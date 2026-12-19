@@ -109,6 +109,11 @@ mod tests {
     }
 
     async fn app_with(storage: SharedStorage) -> Router {
+        app_parts(storage).await.0
+    }
+
+    /// Router y el mango de la cache que lo alimenta (para cambiar contenido a mitad de una prueba).
+    async fn app_parts(storage: SharedStorage) -> (Router, CacheHandle) {
         let cfg = Arc::new(config());
         // La base no existe: las consultas fallan en seguida (500) en vez de esperar 30 s.
         let pool = PgPoolOptions::new()
@@ -150,7 +155,7 @@ mod tests {
                 sections: vec![],
             })
             .await;
-        let state = AppState { pool: pool.clone(), cache, config: cfg.clone(), storage };
+        let state = AppState { pool: pool.clone(), cache: cache.clone(), config: cfg.clone(), storage };
         // Misma capa de auth que produccion, con almacen en memoria en lugar de Postgres.
         let session = SessionManagerLayer::new(MemoryStore::default());
         let auth = axum_login::AuthManagerLayerBuilder::new(Backend::new(pool).with_test_users(test_users()), session).build();
@@ -164,7 +169,7 @@ mod tests {
             .fallback(not_found)
             .layer(auth)
             .with_state(state);
-        harden(router, hsts)
+        (harden(router, hsts), cache)
     }
 
     fn get(uri: &str) -> Request<Body> {
@@ -190,25 +195,156 @@ mod tests {
         let app = app().await;
         let home = app.clone().oneshot(get("/")).await.unwrap();
         assert_eq!(home.status(), StatusCode::OK);
-        let html = String::from_utf8(axum::body::to_bytes(home.into_body(), usize::MAX).await.unwrap().to_vec()).unwrap();
+        let html = body_text(home).await;
         assert!(html.contains("Titulo de prueba"));
 
-        let svc = app.clone().oneshot(get("/servicios/desarrollo-de-software")).await.unwrap();
+        let svc = app.clone().oneshot(get("/desarrollo-de-software")).await.unwrap();
         assert_eq!(svc.status(), StatusCode::OK);
-        let missing = app.clone().oneshot(get("/servicios/no-existe")).await.unwrap();
+        let missing = app.clone().oneshot(get("/no-existe")).await.unwrap();
         assert_eq!(missing.status(), StatusCode::NOT_FOUND);
-        let unknown = app.oneshot(get("/ruta-inexistente")).await.unwrap();
+        let unknown = app.oneshot(get("/ruta/inexistente")).await.unwrap();
         assert_eq!(unknown.status(), StatusCode::NOT_FOUND);
     }
 
+    const SLUGS: [(&str, &str); 6] = [
+        ("desarrollo-de-software", "Desarrollo de software a medida"),
+        ("soporte-ti-mesa-de-ayuda", "Soporte TI y mesa de ayuda"),
+        ("infraestructura-ti-redes", "Infraestructura TI y redes"),
+        ("seguridad-electronica-cctv", "Seguridad electronica y CCTV"),
+        ("equipos-empresariales", "Venta y alquiler de equipos"),
+        ("licenciamiento-microsoft-365", "Licenciamiento Microsoft 365"),
+    ];
+
+    /// Cache con los seis servicios canonicos, cada uno con SEO propio.
+    async fn load_six_services(cache: &CacheHandle, number: &str) {
+        let mut snap = cache.snapshot().await;
+        snap.settings.as_mut().unwrap().whatsapp_number = number.into();
+        snap.services = SLUGS
+            .iter()
+            .enumerate()
+            .map(|(i, (slug, title))| Service {
+                id: Uuid::new_v4(),
+                title: (*title).into(),
+                slug: (*slug).into(),
+                summary: format!("Resumen {i}"),
+                body: "Cuerpo".into(),
+                icon: None,
+                image_url: None,
+                is_featured: i == 0,
+                sort_order: i as i32,
+                is_active: true,
+                seo_title: Some(format!("SEO title {slug}")),
+                seo_description: Some(format!("SEO description {slug}")),
+                updated_at: time::OffsetDateTime::UNIX_EPOCH,
+            })
+            .collect();
+        cache.replace(snap).await;
+    }
+
     #[tokio::test]
-    async fn sitemap_and_robots_are_served() {
+    async fn every_canonical_service_url_has_its_own_metadata() {
+        let (app, cache) = app_parts(Arc::new(MemoryStorage::new())).await;
+        load_six_services(&cache, "573184705573").await;
+        let mut titles = std::collections::HashSet::new();
+        for (slug, _) in SLUGS {
+            let res = app.clone().oneshot(get(&format!("/{slug}"))).await.unwrap();
+            assert_eq!(res.status(), StatusCode::OK, "/{slug}");
+            let html = body_text(res).await;
+            assert!(html.contains(&format!("<title>SEO title {slug}</title>")), "{slug}");
+            assert!(html.contains(&format!(r#"<meta name="description" content="SEO description {slug}">"#)));
+            assert!(html.contains(&format!(r#"<link rel="canonical" href="https://ejemplo.test/{slug}">"#)));
+            assert!(html.contains(&format!(r#"<meta property="og:url" content="https://ejemplo.test/{slug}">"#)));
+            assert!(html.contains(r#"<meta property="og:title""#) && html.contains(r#"<meta property="og:description""#));
+            assert!(html.contains(r#""@type":"Service""#) && html.contains(&format!(r#""url":"https://ejemplo.test/{slug}""#)));
+            assert!(titles.insert(slug), "titulo repetido");
+        }
+    }
+
+    #[tokio::test]
+    async fn legacy_service_urls_redirect_permanently_to_the_canonical_one() {
         let app = app().await;
-        let sitemap = app.clone().oneshot(get("/sitemap.xml")).await.unwrap();
-        let xml = String::from_utf8(axum::body::to_bytes(sitemap.into_body(), usize::MAX).await.unwrap().to_vec()).unwrap();
-        assert!(xml.contains("https://ejemplo.test/servicios/desarrollo-de-software"));
-        let robots = app.oneshot(get("/robots.txt")).await.unwrap();
-        assert_eq!(robots.status(), StatusCode::OK);
+        let res = app.clone().oneshot(get("/servicios/desarrollo-de-software")).await.unwrap();
+        assert_eq!(res.status(), StatusCode::PERMANENT_REDIRECT);
+        assert_eq!(res.headers()[header::LOCATION], "/desarrollo-de-software");
+        let missing = app.oneshot(get("/servicios/no-existe")).await.unwrap();
+        assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn fixed_routes_win_over_the_service_wildcard() {
+        let app = app().await;
+        for (path, content_type) in [
+            ("/sitemap.xml", "application/xml"),
+            ("/robots.txt", "text/plain"),
+            ("/llms.txt", "text/markdown"),
+            ("/healthz", "text/plain"),
+            ("/politica-de-datos", "text/html"),
+        ] {
+            let res = app.clone().oneshot(get(path)).await.unwrap();
+            assert_eq!(res.status(), StatusCode::OK, "{path}");
+            assert!(res.headers()[header::CONTENT_TYPE].to_str().unwrap().starts_with(content_type), "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn sitemap_robots_and_llms_are_served_from_the_cache() {
+        let (app, cache) = app_parts(Arc::new(MemoryStorage::new())).await;
+        load_six_services(&cache, "573184705573").await;
+        let xml = body_text(app.clone().oneshot(get("/sitemap.xml")).await.unwrap()).await;
+        assert!(xml.contains("<loc>https://ejemplo.test/</loc>"));
+        for (slug, _) in SLUGS {
+            assert!(xml.contains(&format!("<loc>https://ejemplo.test/{slug}</loc>")), "{slug}");
+        }
+        assert!(!xml.contains("/servicios/") && !xml.contains("/admin"));
+
+        let robots = body_text(app.clone().oneshot(get("/robots.txt")).await.unwrap()).await;
+        for bot in ["GPTBot", "ClaudeBot", "PerplexityBot"] {
+            assert!(robots.contains(&format!("User-agent: {bot}\nAllow: /")), "{bot}");
+        }
+        assert!(robots.contains("Sitemap: https://ejemplo.test/sitemap.xml"));
+
+        let llms = body_text(app.oneshot(get("/llms.txt")).await.unwrap()).await;
+        assert!(llms.starts_with("# SYSCORE S.A.S."));
+        for (slug, title) in SLUGS {
+            assert!(llms.contains(&format!("[{title}](https://ejemplo.test/{slug})")), "{slug}");
+        }
+        assert!(llms.contains("Cali, Yumbo, Palmira, Jamundí") && llms.contains("Valle del Cauca, Colombia"));
+    }
+
+    #[tokio::test]
+    async fn whatsapp_number_changes_reach_every_public_surface() {
+        let (app, cache) = app_parts(Arc::new(MemoryStorage::new())).await;
+        load_six_services(&cache, "573184705573").await;
+        let surfaces = ["/", "/desarrollo-de-software", "/llms.txt", "/politica-de-datos"];
+        for path in surfaces {
+            let body = body_text(app.clone().oneshot(get(path)).await.unwrap()).await;
+            assert!(body.contains("https://wa.me/573184705573"), "{path} (boton flotante y CTAs)");
+        }
+        let home = body_text(app.clone().oneshot(get("/")).await.unwrap()).await;
+        assert!(home.contains(r#""telephone":"+573184705573""#));
+
+        // Un cambio en la cache (lo que hace refresh_cache al guardar Ajustes) se ve de inmediato.
+        load_six_services(&cache, "573001112233").await;
+        for path in surfaces {
+            let body = body_text(app.clone().oneshot(get(path)).await.unwrap()).await;
+            assert!(body.contains("https://wa.me/573001112233"), "{path}");
+            assert!(!body.contains("573184705573"), "{path} conserva el numero anterior");
+        }
+        let service = body_text(app.clone().oneshot(get("/desarrollo-de-software")).await.unwrap()).await;
+        assert!(service.contains(r#""telephone":"+573001112233""#));
+        assert!(service.contains(r#"class="fab" href="https://wa.me/573001112233"#), "boton flotante contextual");
+    }
+
+    #[tokio::test]
+    async fn lead_form_is_on_home_and_service_pages_with_unchecked_consent() {
+        let app = app().await;
+        for path in ["/", "/desarrollo-de-software"] {
+            let html = body_text(app.clone().oneshot(get(path)).await.unwrap()).await;
+            assert!(html.contains(r#"hx-post="/api/leads""#), "{path}");
+            assert!(html.contains(r#"name="data_consent""#) && html.contains("required"), "{path}");
+            assert!(!html.contains("checked"), "{path}: la casilla no puede ir premarcada");
+            assert!(html.contains(r#"href="/politica-de-datos""#), "{path}");
+        }
     }
 
     #[tokio::test]
@@ -520,31 +656,91 @@ mod tests {
         }
     }
 
+    /// Busca JS en linea en las plantillas bajo `path` (archivo o carpeta): un `<script>` sin `src` o manejadores `onclick=`
+    /// que la CSP bloquearia. Un bloque de datos `application/ld+json` no se ejecuta y se permite si `allow_ld_json`.
+    fn inline_js_offenders(path: &std::path::Path, allow_ld_json: bool, found: &mut Vec<String>) {
+        if path.is_dir() {
+            for entry in std::fs::read_dir(path).unwrap() {
+                inline_js_offenders(&entry.unwrap().path(), allow_ld_json, found);
+            }
+        } else if path.extension().is_some_and(|e| e == "html") {
+            let text = std::fs::read_to_string(path).unwrap();
+            for (n, line) in text.lines().enumerate() {
+                let inline_script = line.match_indices("<script").any(|(i, _)| {
+                    let tag = line[i..].split('>').next().unwrap_or("");
+                    !tag.contains("src=") && !(allow_ld_json && tag.contains(r#"type="application/ld+json""#))
+                });
+                let handler = line.split_whitespace().any(|w| {
+                    w.len() > 3 && w.starts_with("on") && w[2..].chars().take_while(char::is_ascii_alphabetic).count() >= 3 && w.contains('=')
+                        && w.split('=').next().is_some_and(|name| name.chars().all(|c| c.is_ascii_alphabetic()))
+                });
+                if inline_script || handler || line.contains("javascript:") {
+                    found.push(format!("{}:{}", path.display(), n + 1));
+                }
+            }
+        }
+    }
+
     /// Ninguna plantilla del panel puede traer scripts en linea ni manejadores `onclick=`: la CSP los bloquearia.
     #[test]
     fn admin_templates_have_no_inline_scripts_or_event_handlers() {
-        fn visit(dir: &std::path::Path, found: &mut Vec<String>) {
-            for entry in std::fs::read_dir(dir).unwrap() {
-                let path = entry.unwrap().path();
+        let mut found = Vec::new();
+        inline_js_offenders(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/admin"), false, &mut found);
+        assert!(found.is_empty(), "JS en linea en: {found:?}");
+    }
+
+    /// Lo mismo para todo lo publico: base, paginas y componentes. Solo se admite el JSON-LD (datos, no codigo).
+    #[test]
+    fn public_templates_have_no_inline_scripts_or_event_handlers() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
+        let mut found = Vec::new();
+        for part in ["base.html", "public", "components"] {
+            inline_js_offenders(&root.join(part), true, &mut found);
+        }
+        assert!(found.is_empty(), "JS en linea en: {found:?}");
+    }
+
+    /// Los estilos del sitio publico viven en un archivo propio: sin `<style>` ni atributos `style=` en las plantillas.
+    #[test]
+    fn public_templates_have_no_inline_styles() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
+        let mut found = Vec::new();
+        for part in ["base.html", "public", "components"] {
+            let mut stack = vec![root.join(part)];
+            while let Some(path) = stack.pop() {
                 if path.is_dir() {
-                    visit(&path, found);
+                    stack.extend(std::fs::read_dir(&path).unwrap().map(|e| e.unwrap().path()));
                 } else if path.extension().is_some_and(|e| e == "html") {
                     let text = std::fs::read_to_string(&path).unwrap();
-                    for (n, line) in text.lines().enumerate() {
-                        let inline_script = line.match_indices("<script").any(|(i, _)| !line[i..].split('>').next().unwrap_or("").contains("src="));
-                        let handler = line.split_whitespace().any(|w| {
-                            w.len() > 3 && w.starts_with("on") && w[2..].chars().take_while(char::is_ascii_alphabetic).count() >= 3 && w.contains('=')
-                                && w.split('=').next().is_some_and(|name| name.chars().all(|c| c.is_ascii_alphabetic()))
-                        });
-                        if inline_script || handler || line.contains("javascript:") {
-                            found.push(format!("{}:{}", path.display(), n + 1));
-                        }
+                    if text.contains("<style") || text.contains(" style=") {
+                        found.push(path.display().to_string());
                     }
                 }
             }
         }
-        let mut found = Vec::new();
-        visit(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/admin"), &mut found);
-        assert!(found.is_empty(), "JS en linea en: {found:?}");
+        assert!(found.is_empty(), "estilos en linea en: {found:?}");
+    }
+
+    /// Todo lo que las paginas publicas referencian existe y viene de 'self' (CSP: sin CDN ni fuentes externas).
+    #[test]
+    fn public_assets_exist_and_come_from_self() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        for file in [
+            "static/css/site.css",
+            "static/js/home.js",
+            "static/js/htmx.min.js",
+            "static/engine/scrollcraft.css",
+            "static/engine/scrollcraft.js",
+            "static/fonts/barlow-condensed-latin-600-normal.woff2",
+            "static/fonts/ibm-plex-sans-latin-400-normal.woff2",
+        ] {
+            assert!(root.join(file).is_file(), "falta {file}");
+        }
+        let css = std::fs::read_to_string(root.join("static/css/site.css")).unwrap();
+        assert!(!css.contains("http://") && !css.contains("https://"), "site.css no debe cargar recursos externos");
+        for url in css.split("url(\"").skip(1) {
+            let path = url.split('"').next().unwrap();
+            assert!(root.join(path.trim_start_matches('/')).is_file(), "@font-face apunta a {path}");
+        }
     }
 }

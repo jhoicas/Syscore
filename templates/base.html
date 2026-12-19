@@ -1,20 +1,39 @@
+{%- import "components/whatsapp.html" as wa -%}
 <!doctype html>
 <html lang="es-CO">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}SYSCORE S.A.S.{% endblock %}</title>
-  <meta name="description" content="{% block description %}{% endblock %}">
-  {# Las respuestas 4xx/5xx de los formularios HTMX traen un aviso que se debe mostrar. #}
-  <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}]}'>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ seo.title }}</title>
+  <meta name="description" content="{{ seo.description }}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{{ seo.canonical }}">
+  <meta name="geo.region" content="CO-VAC">
+  <meta name="geo.placename" content="Cali, Valle del Cauca, Colombia">
+  <meta property="og:type" content="{{ seo.og_type }}">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="{{ seo.site_name }}">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical }}">
+  {% if let Some(image) = seo.image %}<meta property="og:image" content="{{ image }}">{% endif %}
+  <meta name="twitter:card" content="{% if seo.image.is_some() %}summary_large_image{% else %}summary{% endif %}">
+  <meta name="twitter:title" content="{{ seo.title }}">
+  <meta name="twitter:description" content="{{ seo.description }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230D0F12'/%3E%3Crect x='15' width='2' height='32' fill='%23FFB000'/%3E%3C/svg%3E">
+  {# Las respuestas 4xx/5xx de los formularios HTMX traen un aviso que se debe mostrar. Sin estilos ni eval en linea (CSP). #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}],"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"historyCacheSize":0}'>
+  <link rel="preload" href="/static/fonts/barlow-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/engine/scrollcraft.css">
-  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/site.css">
+  {# Datos estructurados: bloque de datos, no se ejecuta. La CSP de scripts no aplica. #}
+  {% if !seo.json_ld.is_empty() %}<script type="application/ld+json">{{ seo.json_ld|safe }}</script>{% endif %}
   <script src="/static/js/htmx.min.js" defer></script>
-  {% block head %}{% endblock %}
 </head>
-<body>
-  {% block body %}{% endblock %}
-  {% if !wa_link.is_empty() %}{% include "components/whatsapp_fab.html" %}{% endif %}
-  <script src="/static/engine/scrollcraft.js" defer></script>
+<body data-fab="on">
+{% block body %}{% endblock %}
+{% if !wa_link.is_empty() %}{{ wa::fab(wa_link, cta_label) }}{% endif %}
+{% block scripts %}{% endblock %}
 </body>
 </html>

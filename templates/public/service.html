@@ -1,23 +1,52 @@
 {% extends "base.html" %}
-{% block title %}{% if let Some(t) = service.seo_title %}{{ t }}{% else %}{{ service.title }} | {{ company_name }}{% endif %}{% endblock %}
-{% block description %}{% if let Some(d) = service.seo_description %}{{ d }}{% else %}{{ service.summary }}{% endif %}{% endblock %}
+{%- import "components/whatsapp.html" as wa -%}
 {% block body %}
-<main>
-  <nav aria-label="Ruta"><a href="/">Inicio</a></nav>
-  <article>
-    <h1>{{ service.title }}</h1>
-    <p>{{ service.summary }}</p>
-    {% for paragraph in paragraphs %}
-    <p>{{ paragraph }}</p>
-    {% endfor %}
-    {% if !wa_link.is_empty() %}{% include "components/whatsapp_cta.html" %}{% endif %}
+<header class="bar">
+  <a class="bar__brand" href="/">{{ company_name }}{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</a>
+  <a class="bar__link" href="/#servicios">Servicios</a>
+</header>
+<main id="top">
+<div class="page">
+  <nav class="crumbs" aria-label="Ruta">
+    <a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">{{ service.title }}</span>
+  </nav>
+  <article class="page__grid">
+    <header class="page__head">
+      <p class="sc-label">Servicio</p>
+      <h1 class="sc-display">{{ service.title }}</h1>
+      <p class="page__lede">{{ service.summary }}</p>
+      {% if !service_wa.is_empty() %}{{ wa::button(service_wa, cta_label) }}{% endif %}
+    </header>
+    <div class="page__body">
+      {% if let Some(img) = service.image_url %}<figure class="page__img"><img src="{{ img }}" alt="" decoding="async"></figure>{% endif %}
+      {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      <p class="page__area">{{ coverage_line }}</p>
+    </div>
   </article>
-  <section aria-labelledby="contacto-title" id="contacto">
-    <h2 id="contacto-title">Cuentenos que necesita</h2>
-    {% include "components/lead_form.html" %}
+
+  {% if !others.is_empty() %}
+  <section class="others" aria-labelledby="otros-title">
+    <h2 id="otros-title" class="sc-label">Otros servicios</h2>
+    <ul>
+      {% for item in others %}
+      <li><a href="{{ item.href }}"><span class="others__t">{{ item.title }}</span><span class="others__s">{{ item.summary }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+
+  <section class="contact" id="contacto" aria-labelledby="contacto-title">
+    <div class="contact__grid">
+      <div>
+        <p class="sc-label">Contacto</p>
+        <h2 id="contacto-title" class="sc-display">Cuéntenos qué necesita.</h2>
+        <p class="contact__lede">Le respondemos por el medio que prefiera. También puede escribirnos directo.</p>
+        {% if !service_wa.is_empty() %}{{ wa::button(service_wa, cta_label) }}{% endif %}
+      </div>
+      {% include "components/lead_form.html" %}
+    </div>
   </section>
 </main>
-<footer>
-  <p>{{ company_name }}</p>
-</footer>
+{% include "components/footer.html" %}
 {% endblock %}

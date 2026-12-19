@@ -54,7 +54,6 @@ pub struct PageSection {
 
 impl PageSection {
     /// Si la seccion no define `cta_url`, el CTA usa el enlace de WhatsApp.
-    #[allow(dead_code)] // lo usa la portada con secciones editables (Prompt 5)
     pub fn cta_href<'a>(&'a self, whatsapp_link: &'a str) -> &'a str {
         match self.cta_url.as_deref().map(str::trim) {
             Some(url) if !url.is_empty() => url,

@@ -175,8 +175,12 @@ pub fn slugify(input: &str) -> String {
     out
 }
 
+/// Rutas que ya usa el sitio en la raiz: un servicio con ese slug quedaria inalcanzable.
+const RESERVED_SLUGS: [&str; 8] = ["admin", "api", "static", "healthz", "servicios", "politica-de-datos", "sitemap", "robots"];
+
 fn is_valid_slug(slug: &str) -> bool {
-    !slug.is_empty()
+    !RESERVED_SLUGS.contains(&slug)
+        && !slug.is_empty()
         && slug.split('-').all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit()))
 }
 
@@ -302,7 +306,7 @@ impl ServiceForm {
         let title = required(&mut errors, "El título", &self.title, 200);
         let slug = if self.slug.trim().is_empty() { slugify(&title) } else { clean(&self.slug) };
         if !is_valid_slug(&slug) || slug.len() > 120 {
-            errors.push("La dirección (slug) solo admite minúsculas, números y guiones, por ejemplo desarrollo-de-software.".into());
+            errors.push("La dirección (slug) solo admite minúsculas, números y guiones, por ejemplo desarrollo-de-software. Tampoco puede ser una ruta reservada del sitio (admin, api, static...).".into());
         }
         let summary = required(&mut errors, "El resumen", &self.summary, 400);
         let body = clean(&self.body);
@@ -611,10 +615,20 @@ mod tests {
     }
 
     #[test]
+    fn reserved_root_routes_cannot_be_service_slugs() {
+        for slug in ["admin", "api", "static", "politica-de-datos"] {
+            let form = ServiceForm { title: "T".into(), summary: "S".into(), slug: slug.into(), ..Default::default() };
+            assert!(form.validate().is_err(), "{slug} debe rechazarse");
+        }
+        let ok = ServiceForm { title: "T".into(), summary: "S".into(), slug: "desarrollo-de-software".into(), ..Default::default() };
+        assert!(ok.validate().is_ok());
+    }
+
+    #[test]
     fn section_cta_rules() {
         let base = || SectionForm { title: "T".into(), ..Default::default() };
         assert!(SectionForm { cta_url: "https://wa.me/573184705573".into(), cta_label: "Escribir por WhatsApp".into(), ..base() }.validate(Some("k")).is_ok());
-        assert!(SectionForm { cta_url: "/servicios/x".into(), cta_label: "Ver".into(), ..base() }.validate(Some("k")).is_ok());
+        assert!(SectionForm { cta_url: "/desarrollo-de-software".into(), cta_label: "Ver".into(), ..base() }.validate(Some("k")).is_ok());
         assert!(SectionForm { cta_url: "https://wa.me/1".into(), ..base() }.validate(Some("k")).is_err(), "URL sin rótulo");
         for bad in ["javascript:alert(1)", "//evil.co", "ftp://x.co", "http://x.co"] {
             let r = SectionForm { cta_url: bad.into(), cta_label: "x".into(), ..base() }.validate(Some("k"));

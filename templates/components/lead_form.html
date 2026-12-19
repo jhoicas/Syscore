@@ -1,23 +1,26 @@
-{# Formulario de contacto (HTMX). La casilla de autorizacion NO va premarcada (Ley 1581 de 2012). #}
-<form id="lead-form" hx-post="/api/leads" hx-target="this" hx-swap="outerHTML">
-  <label>Nombre <input name="name" required maxlength="200" autocomplete="name"></label>
-  <label>Correo <input type="email" name="email" maxlength="254" autocomplete="email"></label>
-  <label>Telefono <input type="tel" name="phone" maxlength="32" autocomplete="tel"></label>
-  <label>Mensaje <textarea name="message" maxlength="4000"></textarea></label>
+{# Formulario de contacto (HTMX, POST /api/leads). La casilla de autorizacion NO va premarcada (Ley 1581 de 2012).
+   Campos en una columna en movil y en dos desde 768px (ver site.css). #}
+<form id="lead-form" class="form" hx-post="/api/leads" hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+  <div class="form__grid">
+    <label class="field"><span class="field__label">Nombre</span>
+      <input class="field__input" name="name" required maxlength="200" autocomplete="name"></label>
+    <label class="field"><span class="field__label">Teléfono o WhatsApp</span>
+      <input class="field__input" type="tel" name="phone" maxlength="32" autocomplete="tel" inputmode="tel"></label>
+    <label class="field"><span class="field__label">Correo</span>
+      <input class="field__input" type="email" name="email" maxlength="254" autocomplete="email" inputmode="email"></label>
+    <label class="field"><span class="field__label">Servicio de interés</span>
+      <input class="field__input" name="service_interest" maxlength="200" value="{{ lead_interest }}" autocomplete="off"></label>
+    <label class="field field--wide"><span class="field__label">Mensaje</span>
+      <textarea class="field__input" name="message" rows="4" maxlength="4000"></textarea></label>
+  </div>
   {# Trampa para bots: una persona no ve ni llena este campo. #}
   <div hidden aria-hidden="true">
     <label>No llenar <input name="website" tabindex="-1" autocomplete="off"></label>
   </div>
-  {% if !policy_text.is_empty() %}
-  <details>
-    <summary>Politica de tratamiento de datos</summary>
-    <p>{{ policy_text }}</p>
-  </details>
-  {% endif %}
-  <label>
-    <input type="checkbox" name="data_consent" value="true" required>
-    Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.
+  <label class="consent">
+    <input class="consent__box" type="checkbox" name="data_consent" value="true" required>
+    <span>Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012. <a href="/politica-de-datos" target="_blank" rel="noopener">Leer la política de tratamiento de datos</a>.</span>
   </label>
-  <div id="lead-form-feedback" aria-live="polite"></div>
-  <button type="submit">Enviar</button>
+  <div id="lead-form-feedback" class="form__feedback" aria-live="polite"></div>
+  <button class="btn form__submit" type="submit">Enviar mensaje</button>
 </form>

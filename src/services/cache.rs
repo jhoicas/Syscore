@@ -18,7 +18,6 @@ pub struct SiteCache {
     /// Solo `is_active`, ordenados por `sort_order`.
     pub services: Vec<Service>,
     /// Solo `is_active`, ordenadas por `sort_order`.
-    #[allow(dead_code)] // las secciones las lee la portada final (Prompt 5)
     pub sections: Vec<PageSection>,
 }
 
@@ -27,17 +26,30 @@ impl SiteCache {
         self.services.iter().find(|s| s.slug == slug)
     }
 
-    #[allow(dead_code)]
     pub fn section(&self, key: &str) -> Option<&PageSection> {
         self.sections.iter().find(|s| s.section_key == key)
     }
 
     /// Enlace `wa.me` con el mensaje por defecto de `site_settings`.
     pub fn whatsapp_link(&self) -> String {
-        match &self.settings {
-            Some(s) => whatsapp_link(&s.whatsapp_number, &s.whatsapp_default_message),
-            None => String::new(),
+        self.whatsapp_link_for("")
+    }
+
+    /// Enlace `wa.me` contextual: el mensaje por defecto mas "Me interesa: <tema>.".
+    /// Sin numero configurado devuelve cadena vacia (las plantillas ocultan el boton).
+    pub fn whatsapp_link_for(&self, topic: &str) -> String {
+        let Some(s) = &self.settings else { return String::new() };
+        if !s.whatsapp_number.chars().any(|c| c.is_ascii_digit()) {
+            return String::new();
         }
+        let base = s.whatsapp_default_message.trim();
+        let topic = topic.trim();
+        let message = match (base.is_empty(), topic.is_empty()) {
+            (_, true) => base.to_string(),
+            (true, false) => format!("Hola, me interesa: {topic}."),
+            (false, false) => format!("{base} Me interesa: {topic}."),
+        };
+        whatsapp_link(&s.whatsapp_number, &message)
     }
 }
 
@@ -139,6 +151,16 @@ mod tests {
         let b = a.clone();
         a.replace(SiteCache { services: vec![service("x", 1)], ..Default::default() }).await;
         assert_eq!(b.snapshot().await.services.len(), 1);
+    }
+
+    #[test]
+    fn contextual_whatsapp_link_appends_the_topic() {
+        let cache = SiteCache { settings: Some(settings()), ..Default::default() };
+        let link = cache.whatsapp_link_for("Infraestructura TI");
+        assert!(link.starts_with("https://wa.me/573184705573?text=Hola%2C%20quiero%20informaci%C3%B3n%20Me%20interesa%3A%20Infraestructura%20TI."), "{link}");
+        let mut empty_number = cache.clone();
+        empty_number.settings.as_mut().unwrap().whatsapp_number = "  ".into();
+        assert_eq!(empty_number.whatsapp_link_for("x"), "");
     }
 
     #[test]

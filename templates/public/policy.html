@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{%- import "components/whatsapp.html" as wa -%}
+{% block body %}
+<header class="bar">
+  <a class="bar__brand" href="/">{{ company_name }}{% if !city.is_empty() %}<small>{{ city }}</small>{% endif %}</a>
+</header>
+<main class="page page--narrow" id="top">
+  <nav class="crumbs" aria-label="Ruta">
+    <a href="/">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Política de datos</span>
+  </nav>
+  <article class="page__body">
+    <p class="sc-label">Ley 1581 de 2012</p>
+    <h1 class="sc-display">Política de tratamiento de datos</h1>
+    {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    {% if !email.is_empty() %}<p>Para ejercer sus derechos escriba a <a href="mailto:{{ email }}">{{ email }}</a>.</p>{% endif %}
+  </article>
+</main>
+{% include "components/footer.html" %}
+{% endblock %}

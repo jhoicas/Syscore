@@ -25,6 +25,12 @@ Esquema en `migrations/` (`0001_init.sql`, `0002_seed_content.sql`). RLS activo 
 ## Panel /admin
 Askama + HTMX + Tailwind v4, estilo de `DESIGN.md`. Cada guardado de ajustes, servicios y secciones llama a `refresh_cache(&pool)`. Imagenes: trait `MediaStorage` (`SupabaseStorage` en produccion, `MemoryStorage` en pruebas), maximo 5 MiB, JPEG/PNG/WebP/AVIF validados por magic bytes y `alt_text` obligatorio. HTMX y `admin.js` se sirven desde `/static/js/` (self-hosted): la CSP no permite scripts ni manejadores en linea; una prueba lo vigila.
 
+## Sitio publico
+- Rutas canonicas: `/` y `/{slug}` de cada servicio activo (`/desarrollo-de-software`, ...). `/servicios/{slug}` redirige 301. Las rutas fijas (`/admin`, `/static`, `/healthz`, `/politica-de-datos`, `/sitemap.xml`, `/robots.txt`, `/llms.txt`) ganan al comodin; sus nombres son slugs reservados.
+- Plantillas: `templates/public/{home,service,policy}.html` sobre `base.html`. Estilos en `static/css/site.css` (sin `<style>` ni `style=`), JS de portada en `static/js/home.js`, fuentes autoalojadas en `static/fonts/` (OFL, CSP `font-src 'self'`).
+- Todo sale de la cache: `site_settings`, `services` y `page_sections` (`hero`, `servicios_sitio`, `servicios_codigo`, `cobertura`, `silencio`, `pico_frase`, `software_pico`). Una seccion inactiva oculta su acto. Servicios en la columna "En sitio": `ON_SITE_SLUGS` en `handlers/public.rs`; el destacado cierra "En codigo".
+- WhatsApp: componente `templates/components/whatsapp.html`; el enlace lo arma `SiteCache::whatsapp_link_for` (numero y mensaje de `site_settings`). SEO/GEO en `services/seo.rs` (JSON-LD `ProfessionalService` y `Service`, `@id` fijo `https://syscore.co/#organization`) y `handlers/seo.rs`.
+
 ## Seguridad
 - `tower-governor` en `/admin/login` y `POST /api/leads`. IP real desde `CLIENT_IP_HEADER` (por defecto `cf-connecting-ip`).
 - `SUPABASE_SERVICE_ROLE_KEY` solo en el backend. Nunca en plantillas, JS ni respuestas.
