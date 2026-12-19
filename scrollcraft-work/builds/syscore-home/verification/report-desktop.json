@@ -1,0 +1,1811 @@
+{
+  "doc": {
+    "height": 10654,
+    "vh": 900,
+    "acts": [
+      "pin",
+      "flow",
+      "pin",
+      "flow",
+      "pin"
+    ],
+    "world": null
+  },
+  "report": [
+    {
+      "i": 0,
+      "y": 13,
+      "pct": 0,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Re",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 16.18
+        }
+      ],
+      "cues": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Redes, c",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2443,
+        5061
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 1,
+      "y": 134,
+      "pct": 1,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Re",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 16.18
+        }
+      ],
+      "cues": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Redes, c",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2322,
+        4940
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.02"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 2,
+      "y": 255,
+      "pct": 3,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Re",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 16.18
+        }
+      ],
+      "cues": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Redes, c",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2201,
+        4819
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.02"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 3,
+      "y": 375,
+      "pct": 4,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Re",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 16.18
+        }
+      ],
+      "cues": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Redes, c",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        2081,
+        4699
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.04"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 4,
+      "y": 496,
+      "pct": 5,
+      "settled": true,
+      "contrast": [],
+      "cues": [
+        {
+          "t": "Lo que se instala.Lo que se programa. Redes, c",
+          "o": 0.8
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        1960,
+        4578
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.06"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 5,
+      "y": 617,
+      "pct": 6,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        0,
+        1839,
+        4457
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.06"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 6,
+      "y": 667,
+      "pct": 7,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        -37,
+        1789,
+        4407
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.06"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 7,
+      "y": 1017,
+      "pct": 10,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "none",
+        "none"
+      ],
+      "act": "pin",
+      "stages": [
+        -387,
+        1439,
+        4057
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 8,
+      "y": 1368,
+      "pct": 14,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 100% 0px 0px)",
+        "inset(0px 0px 0px 100%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -738,
+        1088,
+        3706
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.14"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 9,
+      "y": 1718,
+      "pct": 18,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 100% 0px 0px)",
+        "inset(0px 0px 0px 100%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -1088,
+        738,
+        3356
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.18"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 10,
+      "y": 2069,
+      "pct": 21,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 100% 0px 0px)",
+        "inset(0px 0px 0px 100%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -1439,
+        387,
+        3005
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.22"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 11,
+      "y": 2419,
+      "pct": 25,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 100% 0px 0px)",
+        "inset(0px 0px 0px 100%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -1789,
+        37,
+        2655
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.24"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 12,
+      "y": 2481,
+      "pct": 25,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 100% 0px 0px)",
+        "inset(0px 0px 0px 100%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -1851,
+        0,
+        2593
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.26"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 13,
+      "y": 2723,
+      "pct": 28,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 53.39% 0px 0px)",
+        "inset(0px 0px 0px 53.39%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -2093,
+        0,
+        2351
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.28"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 14,
+      "y": 2965,
+      "pct": 30,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -2335,
+        0,
+        2109
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.3"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 15,
+      "y": 3207,
+      "pct": 33,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -2577,
+        0,
+        1867
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.32"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 16,
+      "y": 3449,
+      "pct": 35,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "Cali, barrio por barrio.",
+          "o": 1
+        },
+        {
+          "t": "GranadaEl PeñónSan FernandoCiudad Jardín",
+          "o": 1
+        },
+        {
+          "t": "Y el corredor industrial.",
+          "o": 1
+        },
+        {
+          "t": "YumboZona IndustrialPalmiraJamundí",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -2819,
+        0,
+        1625
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.36"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 17,
+      "y": 3691,
+      "pct": 38,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -3061,
+        0,
+        1383
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.38"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 18,
+      "y": 3743,
+      "pct": 38,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -3113,
+        -27,
+        1331
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.38"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 19,
+      "y": 4004,
+      "pct": 41,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -3374,
+        -288,
+        1070
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.42"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 20,
+      "y": 4265,
+      "pct": 44,
+      "settled": true,
+      "contrast": [],
+      "cues": [],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -3635,
+        -549,
+        809
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.44"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 21,
+      "y": 4525,
+      "pct": 46,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 10.45,
+          "mean": 10.45
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "flow",
+      "stages": [
+        -3895,
+        -809,
+        549
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.46"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 22,
+      "y": 4786,
+      "pct": 49,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 10.45,
+          "mean": 10.45
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -4156,
+        -1070,
+        288
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.5"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 23,
+      "y": 5047,
+      "pct": 52,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 10.45,
+          "mean": 10.45
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -4417,
+        -1331,
+        27
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.52"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 24,
+      "y": 5167,
+      "pct": 53,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 10.45,
+          "mean": 10.45
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -4537,
+        -1451,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s50p0.52"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 25,
+      "y": 6066,
+      "pct": 62,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 10.45,
+          "mean": 10.45
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 16.9,
+          "mean": 16.9
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -5436,
+        -2350,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s49p0.62"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 26,
+      "y": 6965,
+      "pct": 71,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "dir": "light-on-dark",
+          "worst": 9.6,
+          "mean": 9.8
+        },
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.84
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -6335,
+        -3249,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s16p0.72"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 27,
+      "y": 7863,
+      "pct": 81,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "empresa.operar(redes, camaras, equipos);",
+          "o": 0.19
+        },
+        {
+          "t": "",
+          "o": 0.02
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Sistemas de gestión y administración propios",
+          "o": 0.55
+        },
+        {
+          "t": "Integración con las aplicaciones que ya usa",
+          "o": 0.06
+        },
+        {
+          "t": "Redes, cámaras y equipos funcionando.",
+          "o": 0.19
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -7233,
+        -4147,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s0p0.8"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 28,
+      "y": 8762,
+      "pct": 90,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas de gestión y administración pro",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Integración con las aplicaciones que ya ",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Portales y aplicaciones web para cliente",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        }
+      ],
+      "cues": [
+        {
+          "t": "",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Sistemas de gestión y administración propios",
+          "o": 1
+        },
+        {
+          "t": "Integración con las aplicaciones que ya usa",
+          "o": 1
+        },
+        {
+          "t": "Portales y aplicaciones web para clientes y eq",
+          "o": 0.92
+        },
+        {
+          "t": "Automatización de procesos repetitivos",
+          "o": 0.4
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -8132,
+        -5046,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s0p0.9"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 29,
+      "y": 9660,
+      "pct": 99,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas de gestión y administración pro",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Integración con las aplicaciones que ya ",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Portales y aplicaciones web para cliente",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Automatización de procesos repetitivos",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Escribir por WhatsApp",
+          "dir": "own-fill",
+          "worst": 10.48,
+          "mean": 10.48
+        },
+        {
+          "t": "SYSCORE S.A.S. Cali, Valle del Cauca, Co",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        }
+      ],
+      "cues": [
+        {
+          "t": "",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Sistemas de gestión y administración propios",
+          "o": 1
+        },
+        {
+          "t": "Integración con las aplicaciones que ya usa",
+          "o": 1
+        },
+        {
+          "t": "Portales y aplicaciones web para clientes y eq",
+          "o": 1
+        },
+        {
+          "t": "Automatización de procesos repetitivos",
+          "o": 1
+        },
+        {
+          "t": "Escribir por WhatsApp",
+          "o": 1
+        },
+        {
+          "t": "SYSCORE S.A.S. Cali, Valle del Cauca, Colombia",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -9030,
+        -5944,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s0p1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    },
+    {
+      "i": 30,
+      "y": 9754,
+      "pct": 100,
+      "settled": true,
+      "contrast": [
+        {
+          "t": "En código",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Sistemas de gestión y administración pro",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Integración con las aplicaciones que ya ",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Portales y aplicaciones web para cliente",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Automatización de procesos repetitivos",
+          "dir": "light-on-dark",
+          "worst": 15.51,
+          "mean": 15.51
+        },
+        {
+          "t": "Escribir por WhatsApp",
+          "dir": "own-fill",
+          "worst": 10.48,
+          "mean": 10.48
+        },
+        {
+          "t": "SYSCORE S.A.S. Cali, Valle del Cauca, Co",
+          "dir": "light-on-dark",
+          "worst": 7.03,
+          "mean": 7.03
+        }
+      ],
+      "cues": [
+        {
+          "t": "",
+          "o": 1
+        },
+        {
+          "t": "En código",
+          "o": 1
+        },
+        {
+          "t": "Desarrollo de software a medida.",
+          "o": 1
+        },
+        {
+          "t": "Sistemas construidos sobre las reglas de su em",
+          "o": 1
+        },
+        {
+          "t": "Sistemas de gestión y administración propios",
+          "o": 1
+        },
+        {
+          "t": "Integración con las aplicaciones que ya usa",
+          "o": 1
+        },
+        {
+          "t": "Portales y aplicaciones web para clientes y eq",
+          "o": 1
+        },
+        {
+          "t": "Automatización de procesos repetitivos",
+          "o": 1
+        },
+        {
+          "t": "Escribir por WhatsApp",
+          "o": 1
+        },
+        {
+          "t": "SYSCORE S.A.S. Cali, Valle del Cauca, Colombia",
+          "o": 1
+        }
+      ],
+      "clips": [],
+      "rails": [],
+      "wipes": [
+        "inset(0px 0% 0px 0px)",
+        "inset(0px 0px 0px 0%)"
+      ],
+      "act": "pin",
+      "stages": [
+        -9124,
+        -6038,
+        0
+      ],
+      "segs": [],
+      "custom": [
+        "s0p1"
+      ],
+      "customHold": false,
+      "seg": null,
+      "segp": null,
+      "bg": "#0D0F12"
+    }
+  ],
+  "consoleErrors": [],
+  "failed": []
+}

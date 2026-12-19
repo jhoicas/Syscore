@@ -28,6 +28,7 @@ changes only grammar and world will fail it.
 
 | Build | Grammar | Nav treatment | Hero device | Act-sequence shape | Close pattern | Signature move | World | Port |
 |---|---|---|---|---|---|---|---|---|
+| syscore-home | Split stage | Divisor-calibrador fijo (regla con marcas, etiquetas En sitio / En código, avance como trazo ámbar); sin barra | Dos titulares 50/50 con suelos distintos, sin media a pantalla completa | 5 actos: pin > flow > pin(reveal+kinetic) > flow > pin; 11.8 vh; pico de 6.2 vh | Colapso: el divisor llega al borde, gana la columna de software, CTA de WhatsApp en la columna ganadora | El divisor traduce la frase de lenguaje de obra a código al cruzarla | Industrial de precisión, oscuro, acento ámbar, placeholders de foto | 4500 |
 
 *(empty: your first build has nothing to clear, so build whatever the interview
 points at. From the second onwards, this table is the constraint.)*
@@ -41,7 +42,7 @@ reusing: a grammar, a nav treatment, a close pattern, a signature move, an
 act-count-and-length band. The shared columns are what the next build inherits
 as a constraint, so writing them down is the whole point.
 
-Nothing is taken yet.
+- **syscore-home** reclama: grammar Split stage, el divisor-calibrador como cromo, la traducción de capa (obra a código) como movimiento firma y el colapso a una columna como cierre. Banda de longitud ocupada: 5 actos, ~11.8 vh.
 
 ---
 

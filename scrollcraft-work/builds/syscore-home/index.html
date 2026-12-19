@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SYSCORE S.A.S. | Software a medida e infraestructura TI en Cali</title>
+<meta name="description" content="Desarrollo de software a medida, infraestructura TI, soporte alineado a ISO, seguridad electrónica, equipos y licenciamiento Microsoft 365 en Cali, Yumbo, Palmira y Jamundí.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230D0F12'/><rect x='15' width='2' height='32' fill='%23FFB000'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  :root {
+    --sc-canvas:     #0D0F12;
+    --sc-surface:    #161A20;
+    --sc-ink:        #EEF1F4;
+    --sc-ink-soft:   #9AA5B1;
+    --sc-accent:     #FFB000;
+    --sc-accent-ink: #0D0F12;
+    --line:          #2A313B;
+    --sc-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --sc-font-text:    "IBM Plex Sans", system-ui, sans-serif;
+    --sc-font-mono:    "IBM Plex Sans", system-ui, sans-serif;
+    --sc-shadow-color: 215 25% 4%;
+
+    /* Estado del divisor, escrito por el script de la pagina. 50 = mitad. */
+    --split-n: 50;
+    --split: calc(var(--split-n) * 1%);
+    --prog: 0;
+  }
+  html { background: var(--sc-canvas); }
+  body { font-weight: 400; }
+  .sc-display { font-weight: 600; text-transform: none; letter-spacing: -0.012em; line-height: 0.98; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap; }
+  .sc-label { font-family: var(--sc-font-display); font-weight: 600; font-size: var(--sc-t-sm); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sc-ink-soft); margin: 0; }
+
+  /* ---------- enlaces y botones de WhatsApp (un solo rotulo) ---------- */
+  .wa { display:inline-flex; align-items:center; gap:.5rem; color: var(--sc-accent); font-weight:500; font-size: var(--sc-t-sm); text-decoration: underline; text-underline-offset:.3em; text-decoration-thickness:1px; transition: transform 140ms var(--sc-ease-out); }
+  .wa:active, .btn:active, .fab:active { transform: translateY(1px) scale(.985); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-base); text-decoration:none; border-radius: var(--sc-r-sm); box-shadow: var(--sc-e2); white-space:nowrap; transition: transform 140ms var(--sc-ease-out); }
+  .btn:hover { transform: translateY(-1px); }
+  @media (hover:hover) and (pointer:fine) { .wa:hover { text-decoration-thickness:2px; } }
+  .fab { position: fixed; z-index: 70; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display:inline-flex; align-items:center; gap:.5rem; min-height:3rem; padding: 0 var(--sc-5); background: var(--sc-accent); color: var(--sc-accent-ink); font-weight:600; font-size: var(--sc-t-sm); text-decoration:none; border-radius: var(--sc-r-sm); box-shadow: var(--sc-e3); transition: opacity 240ms var(--sc-ease-out), transform 140ms var(--sc-ease-out); }
+  .fab svg { width:1.15rem; height:1.15rem; flex:none; }
+  body[data-fab="off"] .fab { opacity:0; pointer-events:none; }
+
+  /* ---------- placeholders sobrios (se reemplazan por fotos reales) ---------- */
+  .ph { position:relative; border:1px solid var(--line); background:
+      repeating-linear-gradient(135deg, transparent 0 11px, color-mix(in oklab, var(--sc-ink) 5%, transparent) 11px 12px); }
+  .ph::after { content: attr(data-label); position:absolute; left: var(--sc-3); bottom: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); letter-spacing: .06em; }
+
+  /* ---------- divisor-calibrador (cromo de la gramatica) ---------- */
+  .divider { position:fixed; inset:0; z-index: var(--sc-z-chrome); pointer-events:none; }
+  .divider__line { position:absolute; inset:0; width:100%; transform: translateX(var(--split)); border-left: 1px solid var(--sc-hairline-strong); }
+  .divider__line::before { content:""; position:absolute; inset:0 auto 0 -1px; width:1px; background: var(--sc-accent); transform-origin: top; transform: scaleY(var(--prog)); }
+  .divider__line::after { content:""; position:absolute; top:0; bottom:0; left:-11px; width:10px; opacity:.5;
+      background: repeating-linear-gradient(to bottom, var(--sc-accent) 0 1px, transparent 1px 14px); }
+  .divider__l, .divider__r { position:absolute; top: var(--sc-5); white-space: nowrap; }
+  .divider__l { right: calc(100% + 18px); opacity: clamp(0, calc((var(--split-n) - 6) / 10), 1); }
+  .divider__r { left: 18px; }
+  .brand { position:absolute; top: var(--sc-5); left: var(--sc-gutter); z-index: 3; font-family: var(--sc-font-display); font-weight:700; font-size: var(--sc-t-lg); letter-spacing:.06em; }
+  .brand small { display:block; font-family: var(--sc-font-text); font-weight:400; font-size: var(--sc-t-xs); letter-spacing:.04em; color: var(--sc-ink-soft); }
+
+  /* ---------- mitades: columnas con suelos propios ---------- */
+  .cols { display:grid; grid-template-columns: 1fr 1fr; }
+  .col { padding: var(--sc-9) clamp(1.25rem, 4vw, 4.5rem); }
+  .col--l { background: var(--sc-canvas); padding-left: var(--sc-gutter); }
+  .col--r { background: var(--sc-surface); padding-right: var(--sc-gutter); }
+
+  /* ---------- 1 · portada ---------- */
+  .hero [data-sc-stage] { background: var(--sc-canvas); }
+  .hero__bg { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; }
+  .hero__bg > div { position:relative; }
+  .hero__bg .h-r { background: var(--sc-surface); }
+  .hero__bg .ph { position:absolute; left: var(--sc-gutter); right: clamp(1.25rem, 4vw, 4.5rem); top: 16%; height: 24%; transform: translateY(calc(var(--sc-p, 0) * -22px)); }
+  .hero__bg .h-r .ph { left: clamp(1.25rem, 4vw, 4.5rem); right: var(--sc-gutter); transform: translateY(calc(var(--sc-p, 0) * 22px)); }
+  .hero__copy { position:absolute; z-index:5; left:0; right:0; bottom: clamp(2rem, 9vh, 6rem); display:grid; grid-template-columns:1fr 1fr; row-gap: var(--sc-5); }
+  .hero__title { grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr; margin:0; }
+  .hero__title span { font-size: clamp(2.7rem, 1rem + 6.4vw, 7rem); padding: 0 clamp(1.25rem, 4vw, 4.5rem); max-width: 100%; text-wrap: balance; }
+  .hero__title span:first-child { padding-left: var(--sc-gutter); }
+  .hero__title span:last-child { padding-right: var(--sc-gutter); }
+  .hero__side { padding: 0 clamp(1.25rem, 4vw, 4.5rem); }
+  .hero__side:first-of-type { padding-left: var(--sc-gutter); }
+  .hero__side p { margin:0 0 var(--sc-5); max-width: 34ch; color: var(--sc-ink-soft); font-size: var(--sc-t-base); }
+  .hero__side--r { padding-right: var(--sc-gutter); }
+
+  /* ---------- 2 · servicios ---------- */
+  .svc .col { padding-block: var(--sc-8); }
+  .svc .sc-stack > * + * { margin-top: 0; }
+  .svc h3 { margin: var(--sc-3) 0 var(--sc-7); }
+  .svc-item { border-top: 1px solid var(--line); padding: var(--sc-5) 0 var(--sc-6); }
+  .svc-item h4 { margin:0 0 var(--sc-2); font-family: var(--sc-font-display); font-weight:600; font-size: var(--sc-t-xl); line-height:1.05; }
+  .svc-item p { margin:0 0 var(--sc-4); color: var(--sc-ink-soft); max-width: 44ch; }
+  .svc-item--next { border-top-color: var(--sc-accent); }
+  .svc-item--next p { color: var(--sc-ink); }
+
+  /* ---------- 3 · cobertura ---------- */
+  .cov [data-sc-stage] { background: var(--sc-canvas); }
+  .cov .cols { height:100%; }
+  .cov .col { display:flex; flex-direction:column; justify-content:center; gap: var(--sc-5); padding-block: var(--sc-7); }
+  .cov h3 { margin:0; font-size: var(--sc-t-3xl); }
+  .cov ul { list-style:none; margin:0; padding:0; max-width: 34rem; }
+  .cov li { border-top: 1px solid var(--line); padding: var(--sc-3) 0; font-size: var(--sc-t-lg); }
+  .cov li span { display:block; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+  .cov .ph { height: clamp(5rem, 16vh, 11rem); max-width: 34rem; }
+
+  /* ---------- 4 · silencio ---------- */
+  .quiet .col { padding-block: clamp(5rem, 16vh, 10rem); }
+  .quiet p { margin:0; font-family: var(--sc-font-display); font-weight:600; font-size: var(--sc-t-2xl); line-height:1.04; max-width: 15ch; text-wrap: balance; }
+  .quiet .col--r p { color: var(--sc-ink); }
+  .quiet .col--l p { color: var(--sc-ink-soft); }
+
+  /* ---------- 5 · pico y cierre ---------- */
+  .peak [data-sc-stage] { container-type: inline-size; background: var(--sc-surface); }
+  .pane { position:absolute; inset:0; }
+  .pane--phys { background: var(--sc-canvas); clip-path: inset(0 calc(100% - var(--split)) 0 0); z-index:2; }
+  .stmt { position:absolute; left: var(--sc-gutter); top: 17%; width: min(40rem, 44cqw); margin:0; font-family: var(--sc-font-display); font-weight:600; font-size: clamp(1.9rem, 1rem + 2.6vw, 3.6rem); line-height:1.02; }
+  .stmt--code { color: var(--sc-accent); font-family: var(--sc-font-text); font-weight:500; font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.3rem); line-height:1.25; letter-spacing:-.01em; }
+  .pane--phys .ph { position:absolute; left: var(--sc-gutter); bottom: 14%; width: min(30rem, 38cqw); height: 30%; }
+  .logic { position:absolute; z-index:1; left: calc(50cqw + var(--sc-gutter)); top: 30%; width: min(34rem, 38cqw); transform: translateX(calc((var(--split-n) - 50) * 1cqw)); }
+  .logic h2 { margin: var(--sc-3) 0 var(--sc-4); font-size: clamp(2.2rem, 1rem + 3.4vw, 4.6rem); }
+  .logic .lede { margin: 0 0 var(--sc-5); color: var(--sc-ink); font-size: var(--sc-t-lg); line-height:1.4; max-width: 34ch; }
+  .logic ul { list-style:none; margin:0 0 var(--sc-6); padding:0; }
+  .logic li { border-top:1px solid var(--line); padding: var(--sc-3) 0; font-size: var(--sc-t-base); }
+  .logic-ph { position:absolute; z-index:1; right: var(--sc-gutter); top: 18%; width: min(34cqw, 30rem); height: 46%; }
+  .foot { position:absolute; z-index:4; left: var(--sc-gutter); right: var(--sc-gutter); bottom: var(--sc-5); display:flex; flex-wrap:wrap; gap: var(--sc-2) var(--sc-6); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+  .foot b { color: var(--sc-ink); font-weight:600; }
+
+  /* ---------- movil: las mitades se apilan, el divisor es horizontal ---------- */
+  @media (max-width: 760px) {
+    .cols { grid-template-columns: 1fr; }
+    .col { padding-block: var(--sc-7); }
+    .col--l, .col--r { padding-inline: var(--sc-gutter); }
+    .divider__line { transform: translateY(var(--split)); border-left:0; border-top:1px solid var(--sc-hairline-strong); }
+    .divider__line::before { inset: -1px auto auto 0; height:1px; width:100%; transform: scaleX(var(--prog)); transform-origin:left; }
+    .divider__line::after { top:-11px; bottom:auto; left:0; right:0; width:auto; height:10px; background: repeating-linear-gradient(to right, var(--sc-accent) 0 1px, transparent 1px 14px); }
+    .divider__l { right:auto; left: var(--sc-gutter); top:auto; bottom: calc(100% + 12px); }
+    .divider__r { left: var(--sc-gutter); top: 12px; }
+    body:not([data-divider="on"]) .divider { opacity:0; }
+    .divider { transition: opacity 240ms var(--sc-ease-out); }
+    .brand { top: var(--sc-4); }
+
+    .hero__bg { grid-template-columns:1fr; grid-template-rows:1fr 1fr; }
+    .hero__bg .ph { display:none; }
+    .hero__copy { grid-template-columns:1fr; bottom: var(--sc-5); top: auto; row-gap: var(--sc-3); }
+    .hero__title { grid-template-columns:1fr; row-gap: var(--sc-2); }
+    .hero__title span, .hero__title span:first-child, .hero__title span:last-child { padding-inline: var(--sc-gutter); font-size: clamp(2.2rem, 11vw, 3.2rem); }
+    .hero__side, .hero__side:first-of-type, .hero__side--r { padding-inline: var(--sc-gutter); }
+    .hero__side p { margin-bottom: var(--sc-3); font-size: var(--sc-t-sm); }
+    .hero__side .btn { min-height: 2.75rem; }
+    .brand small { display:none; }
+
+    .cov .cols { grid-template-rows: 1fr 1fr; }
+    .cov .col { padding-block: var(--sc-4); gap: var(--sc-3); }
+    .cov h3 { font-size: var(--sc-t-2xl); }
+    .cov li { padding: var(--sc-2) 0; font-size: var(--sc-t-base); }
+    .cov .ph { display:none; }
+
+    .quiet p { font-size: var(--sc-t-xl); }
+
+    .pane--phys { clip-path: inset(0 0 calc(100% - var(--split)) 0); }
+    .stmt { width: calc(100cqw - 2 * var(--sc-gutter)); top: 9%; }
+    .pane--phys .ph, .logic-ph { display:none; }
+    .logic { left: var(--sc-gutter); top: 54%; width: calc(100cqw - 2 * var(--sc-gutter)); transform: translateY(calc((var(--split-n) - 50) * 0.8svh)); }
+    .logic h2 { font-size: clamp(2rem, 9vw, 2.8rem); margin-bottom: var(--sc-3); }
+    .logic .lede { font-size: var(--sc-t-base); margin-bottom: var(--sc-3); }
+    .logic ul { margin-bottom: var(--sc-4); }
+    .logic li { padding: var(--sc-2) 0; font-size: var(--sc-t-sm); }
+    .foot { display:none; }
+    .logic .sc-label { display:none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stmt--code { display:none; } }
+</style>
+</head>
+<body data-fab="on">
+
+<div class="divider" data-sc-verify-state="s50p0" aria-hidden="true">
+  <div class="divider__line">
+    <span class="sc-label divider__l">En sitio</span>
+    <span class="sc-label divider__r">En código</span>
+  </div>
+</div>
+
+<a class="fab" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20los%20servicios%20de%20Syscore" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+  Escribir por WhatsApp
+</a>
+
+<main id="top">
+
+  <!-- 1 · PORTADA: curiosidad. Dos titulares a la vez, 50/50. -->
+  <section class="hero" id="hero" data-sc-act="pin" data-sc-span="1.7" aria-label="Portada">
+    <div data-sc-stage>
+      <div class="hero__bg" aria-hidden="true">
+        <div class="h-l"><div class="ph" data-label="Foto real: cableado y racks en sitio"></div></div>
+        <div class="h-r"><div class="ph" data-label="Captura real: sistema entregado a un cliente"></div></div>
+      </div>
+      <div class="brand">SYSCORE S.A.S.<small>Cali, Valle del Cauca</small></div>
+      <div class="hero__copy" data-sc-cue="0 1 0 0.3">
+        <h1 class="sc-display hero__title"><span>Lo que se instala.</span><span>Lo que se programa.</span></h1>
+        <div class="hero__side">
+          <p>Redes, cámaras y equipos para empresas de Cali, Yumbo, Palmira y Jamundí.</p>
+        </div>
+        <div class="hero__side hero__side--r">
+          <p>Software a medida, soporte TI alineado a ISO y licenciamiento Microsoft 365.</p>
+          <a class="btn" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20cotizar%20con%20Syscore" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · SERVICIOS: solidez. Cada mitad con su lista y su contacto. -->
+  <section class="svc" id="servicios" data-sc-act="flow" aria-labelledby="svc-t">
+    <h2 id="svc-t" class="sr-only">Servicios de Syscore</h2>
+    <div class="cols">
+      <div class="col col--l">
+        <div class="sc-stack" data-sc-in data-sc-stagger="70">
+          <p class="sc-label">En sitio</p>
+          <h3 class="sc-display sc-display--md">Lo que se instala y se mantiene.</h3>
+          <article class="svc-item">
+            <h4>Infraestructura TI y redes</h4>
+            <p>Cableado estructurado, redes, servidores y racks pensados para crecer sin rehacerlos.</p>
+            <a class="wa" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20una%20cotizaci%C3%B3n%20de%20infraestructura%20TI%20y%20redes" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </article>
+          <article class="svc-item">
+            <h4>Seguridad electrónica y CCTV</h4>
+            <p>Cámaras, control de acceso y alarmas, instalados y con mantenimiento.</p>
+            <a class="wa" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20cotizar%20seguridad%20electr%C3%B3nica%20y%20CCTV" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </article>
+          <article class="svc-item">
+            <h4>Venta y alquiler de equipos</h4>
+            <p>Equipos empresariales para comprar o alquilar por el tiempo que los necesite.</p>
+            <a class="wa" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20venta%20o%20alquiler%20de%20equipos" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </article>
+        </div>
+      </div>
+      <div class="col col--r">
+        <div class="sc-stack" data-sc-in data-sc-stagger="70">
+          <p class="sc-label">En código</p>
+          <h3 class="sc-display sc-display--md">Lo que se configura y se programa.</h3>
+          <article class="svc-item">
+            <h4>Soporte TI alineado a ISO</h4>
+            <p>Mesa de ayuda con procedimientos documentados, registro de casos y seguimiento.</p>
+            <a class="wa" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20soporte%20TI%20alineado%20a%20ISO" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </article>
+          <article class="svc-item">
+            <h4>Licenciamiento Microsoft 365</h4>
+            <p>Licencias, correo, Teams y almacenamiento configurados y administrados para su equipo.</p>
+            <a class="wa" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20cotizar%20licenciamiento%20Microsoft%20365" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+          </article>
+          <article class="svc-item svc-item--next">
+            <h4>Desarrollo de software a medida</h4>
+            <p>La pieza que no viene en ninguna caja. Más abajo.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · COBERTURA: cercania. Barrios y municipios reales. -->
+  <section class="cov" id="cobertura" data-sc-act="pin" data-sc-span="2.4" aria-label="Cobertura">
+    <div data-sc-stage>
+      <div class="cols">
+        <div class="col col--l">
+          <h3 class="sc-display" data-sc-cue="0 0.92 0 0.12" data-sc-kinetic="lines">Cali, barrio por barrio.</h3>
+          <ul data-sc-cue="0.04 0.92 0.16 0.12">
+            <li>Granada</li><li>El Peñón</li><li>San Fernando</li><li>Ciudad Jardín</li>
+          </ul>
+          <figure class="ph" data-label="Foto real: equipo técnico en una sede en Cali" data-sc-reveal="left" data-sc-reveal-at="0.04 0.4" aria-hidden="true"></figure>
+        </div>
+        <div class="col col--r">
+          <h3 class="sc-display" data-sc-cue="0 0.92 0 0.12" data-sc-kinetic="lines">Y el corredor industrial.</h3>
+          <ul data-sc-cue="0.04 0.92 0.16 0.12">
+            <li>Yumbo<span>Zona Industrial</span></li><li>Palmira</li><li>Jamundí</li>
+          </ul>
+          <figure class="ph" data-label="Foto real: instalación en una planta en Yumbo" data-sc-reveal="right" data-sc-reveal-at="0.04 0.4" aria-hidden="true"></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · SILENCIO: duda. Una frase por lado, mucho aire. -->
+  <section class="quiet" id="silencio" data-sc-act="flow" aria-label="Pausa">
+    <div class="cols">
+      <div class="col col--l"><p data-sc-in>Un rack bien armado no conoce su negocio.</p></div>
+      <div class="col col--r"><p data-sc-in>Su forma de trabajar no viene en ninguna caja.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 · PICO Y CIERRE: el divisor cruza, la frase se vuelve codigo, gana el software. -->
+  <section class="peak" id="peak" data-sc-act="pin" data-sc-span="6.2" aria-labelledby="sw-t">
+    <div data-sc-stage>
+
+      <!-- capa derecha: lo logico (suelo completo) -->
+      <div class="pane pane--logic">
+        <p class="stmt stmt--code" aria-hidden="true" data-sc-cue="0 0.62 0 0.14">empresa.operar(redes, camaras, equipos);</p>
+        <div class="ph logic-ph" data-label="Captura real de un sistema entregado" aria-hidden="true" data-sc-cue="0.58"></div>
+        <div class="logic">
+          <p class="sc-label" data-sc-cue="0 1 0 0">En código</p>
+          <h2 id="sw-t" class="sc-display" data-sc-cue="0 1 0 0">Desarrollo de software a medida.</h2>
+          <p class="lede" data-sc-cue="0 1 0 0">Sistemas construidos sobre las reglas de su empresa, no al revés.</p>
+          <ul>
+            <li data-sc-cue="0.5">Sistemas de gestión y administración propios</li>
+            <li data-sc-cue="0.57">Integración con las aplicaciones que ya usa</li>
+            <li data-sc-cue="0.64">Portales y aplicaciones web para clientes y equipos</li>
+            <li data-sc-cue="0.71">Automatización de procesos repetitivos</li>
+          </ul>
+          <a class="btn" href="https://wa.me/573184705573?text=Hola%2C%20quiero%20cotizar%20un%20desarrollo%20de%20software%20a%20medida" target="_blank" rel="noopener" data-sc-cue="0.78" data-sc-rise="0">Escribir por WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- capa izquierda: lo fisico, recortada por el divisor -->
+      <div class="pane pane--phys" aria-hidden="true">
+        <p class="stmt" data-sc-cue="0 0.62 0 0.14">Redes, cámaras y equipos funcionando.</p>
+        <div class="ph" data-label="Foto real: sala de equipos de un cliente"></div>
+      </div>
+
+      <div class="foot" data-sc-cue="0.8">
+        <span><b>SYSCORE S.A.S.</b> Cali, Valle del Cauca, Colombia</span>
+        <span>Cali, Yumbo, Palmira y Jamundí</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>
+  ScrollCraft.mount(document.body);
+
+  (function () {
+    var root = document.documentElement, body = document.body;
+    var hero = document.getElementById('hero');
+    var peak = document.getElementById('peak');
+    var divider = document.querySelector('.divider');
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function pOf(el) { return parseFloat(getComputedStyle(el).getPropertyValue('--sc-p')) || 0; }
+    var last = '';
+    function frame() {
+      var vh = innerHeight;
+      var pr = peak.getBoundingClientRect();
+      var s;
+      if (reduce) { s = pr.top < vh * 0.5 ? 0 : 50; }
+      else { s = 50 * (1 - ease(clamp((pOf(peak) - 0.12) / 0.5, 0, 1))); }
+      var max = document.documentElement.scrollHeight - vh;
+      var prog = max > 0 ? clamp(scrollY / max, 0, 1) : 0;
+      prog = Math.round(prog * 50) / 50;
+      var sv = Math.round(s * 2) / 2;
+      root.style.setProperty('--split-n', sv);
+      root.style.setProperty('--prog', prog);
+      var sig = 's' + sv + 'p' + prog;
+      if (sig !== last) { divider.setAttribute('data-sc-verify-state', sig); last = sig; }
+      var hr = hero.getBoundingClientRect();
+      body.setAttribute('data-divider', (hr.bottom > vh * 0.2 || pr.top < vh * 0.6) ? 'on' : 'off');
+      body.setAttribute('data-fab', ((pr.top < 0 && pOf(peak) > 0.76) || hr.bottom > vh * 0.35) ? 'off' : 'on');
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
