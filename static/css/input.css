@@ -1,0 +1,14 @@
+/* Tailwind v4: compilar a static/css/app.css
+   npx @tailwindcss/cli -i static/css/input.css -o static/css/app.css --minify */
+@import "tailwindcss";
+@source "../../templates";
+
+@theme {
+  /* Tokens definitivos: ver DESIGN.md */
+  --color-canvas: #0d0f12;
+  --color-surface: #161a20;
+  --color-line: #2a313b;
+  --color-ink: #eef1f4;
+  --color-ink-soft: #9aa5b1;
+  --color-accent: #ffb000;
+}

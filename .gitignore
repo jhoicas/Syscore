@@ -1,0 +1,33 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node
+node_modules/
+npm-debug.log*
+.npm/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Tailwind: salida generada
+static/css/app.css
+
+# Playwright / scroll-craft: temporales
+test-results/
+playwright-report/
+.playwright/
+scrollcraft-work/lab/
+scrollcraft-work/**/shots/
+scrollcraft-work/**/out/
+scrollcraft-work/**/*.tmp
+scrollcraft-work/node_modules/
+
+# Docker / SO / editores
+docker-compose.override.yml
+.DS_Store
+.idea/
+.vscode/
+*.log

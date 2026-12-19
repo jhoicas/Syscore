@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Ingreso | Syscore Admin{% endblock %}
+{% block body %}
+<main>
+  <h1>Ingreso</h1>
+  <form method="post" action="/admin/login">
+    <label>Correo <input type="email" name="email" required autocomplete="username"></label>
+    <label>Contrasena <input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit">Entrar</button>
+  </form>
+</main>
+{% endblock %}

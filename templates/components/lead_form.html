@@ -1,0 +1,12 @@
+{# Formulario de contacto (HTMX). La casilla de autorizacion NO va premarcada (Ley 1581 de 2012). #}
+<form hx-post="/api/leads" hx-target="this" hx-swap="outerHTML">
+  <label>Nombre <input name="name" required></label>
+  <label>Correo <input type="email" name="email"></label>
+  <label>Telefono <input type="tel" name="phone"></label>
+  <label>Mensaje <textarea name="message"></textarea></label>
+  <label>
+    <input type="checkbox" name="data_consent" value="true" required>
+    Autorizo el tratamiento de mis datos personales conforme a la Ley 1581 de 2012.
+  </label>
+  <button type="submit">Enviar</button>
+</form>
