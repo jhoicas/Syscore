@@ -3,8 +3,10 @@
 use axum::{
     body::Body,
     http::{header, HeaderName, HeaderValue, Method, Request, Response, StatusCode},
+    middleware::{from_fn, Next},
     Router,
 };
+use http_body_util::Limited;
 use std::{
     net::IpAddr,
     sync::Arc,
@@ -18,14 +20,49 @@ use tower_governor::{
 use governor::middleware::NoOpMiddleware;
 use tower_http::{
     compression::CompressionLayer,
-    limit::RequestBodyLimitLayer,
     set_header::SetResponseHeaderLayer,
     trace::TraceLayer,
 };
 
-/// Tope global del cuerpo de una peticion (los formularios son pequenos).
-/// Las subidas de media del panel (Prompt 4) usaran su propio limite mayor.
+/// Tope del cuerpo de una peticion (los formularios son pequenos).
 pub const MAX_BODY_BYTES: usize = 1024 * 1024;
+
+/// Tope de la subida de imagenes del panel: 5 MiB de archivo mas el sobre multipart.
+pub const UPLOAD_BODY_BYTES: usize = 5 * 1024 * 1024 + 256 * 1024;
+
+// El sobre multipart debe caber: el tope de la subida supera al de la imagen.
+const _: () = assert!(UPLOAD_BODY_BYTES > crate::services::media::MAX_IMAGE_BYTES);
+
+/// Ruta de la subida de imagenes (unica con un tope mayor).
+pub const UPLOAD_PATH: &str = "/admin/media";
+
+/// Limite del cuerpo segun la ruta: solo `POST /admin/media` admite una imagen.
+pub fn body_limit_for(method: &Method, path: &str) -> usize {
+    if method == Method::POST && path == UPLOAD_PATH {
+        UPLOAD_BODY_BYTES
+    } else {
+        MAX_BODY_BYTES
+    }
+}
+
+/// Aplica el tope: rechaza de entrada si `Content-Length` lo excede y, si no, corta la lectura al pasarse.
+async fn limit_body(req: Request<Body>, next: Next) -> Response<Body> {
+    let limit = body_limit_for(req.method(), req.uri().path());
+    let declared = req
+        .headers()
+        .get(header::CONTENT_LENGTH)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<usize>().ok());
+    if declared.is_some_and(|n| n > limit) {
+        return Response::builder()
+            .status(StatusCode::PAYLOAD_TOO_LARGE)
+            .header(header::CONTENT_TYPE, "text/plain; charset=utf-8")
+            .body(Body::from("El archivo es demasiado grande."))
+            .expect("respuesta 413 valida");
+    }
+    let (parts, body) = req.into_parts();
+    next.run(Request::from_parts(parts, Body::new(Limited::new(body, limit)))).await
+}
 
 // ---------------------------------------------------------------------------
 // Extractor de IP real
@@ -152,7 +189,7 @@ pub fn harden(app: Router, hsts: bool) -> Router {
     } else {
         app
     };
-    app.layer(RequestBodyLimitLayer::new(MAX_BODY_BYTES))
+    app.layer(from_fn(limit_body))
         .layer(CompressionLayer::new())
         .layer(TraceLayer::new_for_http())
 }
@@ -174,6 +211,14 @@ mod tests {
             req.extensions_mut().insert(ConnectInfo(addr));
         }
         req
+    }
+
+    #[test]
+    fn only_the_media_upload_gets_the_large_body_limit() {
+        assert_eq!(body_limit_for(&Method::POST, "/admin/media"), UPLOAD_BODY_BYTES);
+        assert_eq!(body_limit_for(&Method::GET, "/admin/media"), MAX_BODY_BYTES);
+        assert_eq!(body_limit_for(&Method::POST, "/admin/media/x/alt"), MAX_BODY_BYTES);
+        assert_eq!(body_limit_for(&Method::POST, "/api/leads"), MAX_BODY_BYTES);
     }
 
     #[test]

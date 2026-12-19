@@ -65,7 +65,7 @@ impl Role {
         }
     }
 
-    #[allow(dead_code)] // lo usa el alta de administradores (Prompt 4)
+    #[cfg(test)]
     pub fn as_db(self) -> &'static str {
         match self {
             Role::Owner => "owner",
@@ -81,7 +81,7 @@ impl Role {
         set
     }
 
-    #[allow(dead_code)] // lo usan las plantillas del panel (Prompt 4)
+    #[cfg(test)]
     pub fn can(self, permission: Permission) -> bool {
         self.permissions().contains(&permission)
     }
@@ -161,11 +161,40 @@ pub enum AuthError {
 #[derive(Clone)]
 pub struct Backend {
     pool: PgPool,
+    /// Solo pruebas: cuentas en memoria para ejercer las guardas de ruta sin base de datos.
+    #[cfg(test)]
+    test_users: std::sync::Arc<Vec<AdminUserRow>>,
 }
 
 impl Backend {
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self {
+            pool,
+            #[cfg(test)]
+            test_users: Default::default(),
+        }
+    }
+
+    #[cfg(test)]
+    pub fn with_test_users(mut self, users: Vec<AdminUserRow>) -> Self {
+        self.test_users = std::sync::Arc::new(users);
+        self
+    }
+
+    async fn row_by_email(&self, email: &str) -> Result<Option<AdminUserRow>, sqlx::Error> {
+        #[cfg(test)]
+        if let Some(row) = self.test_users.iter().find(|r| r.email == email.trim().to_lowercase()) {
+            return Ok(Some(row.clone()));
+        }
+        admin_users::find_by_email(&self.pool, email).await
+    }
+
+    async fn row_by_id(&self, id: Uuid) -> Result<Option<AdminUserRow>, sqlx::Error> {
+        #[cfg(test)]
+        if let Some(row) = self.test_users.iter().find(|r| r.id == id) {
+            return Ok(Some(row.clone()));
+        }
+        admin_users::find_by_id(&self.pool, id).await
     }
 }
 
@@ -175,9 +204,7 @@ impl AuthnBackend for Backend {
     type Error = AuthError;
 
     async fn authenticate(&self, creds: Credentials) -> Result<Option<AdminUser>, AuthError> {
-        let user = admin_users::find_by_email(&self.pool, &creds.email)
-            .await?
-            .and_then(AdminUser::from_row);
+        let user = self.row_by_email(&creds.email).await?.and_then(AdminUser::from_row);
 
         // Se verifica SIEMPRE un hash (el real o uno descartable) para que
         // "correo inexistente", "usuario inactivo" y "contrasena incorrecta"
@@ -196,7 +223,7 @@ impl AuthnBackend for Backend {
 
     async fn get_user(&self, user_id: &UserId<Self>) -> Result<Option<AdminUser>, AuthError> {
         // Re-lee la fila en cada peticion: una cuenta desactivada o con otro rol se nota de inmediato.
-        Ok(admin_users::find_by_id(&self.pool, *user_id).await?.and_then(AdminUser::from_row))
+        Ok(self.row_by_id(*user_id).await?.and_then(AdminUser::from_row))
     }
 }
 

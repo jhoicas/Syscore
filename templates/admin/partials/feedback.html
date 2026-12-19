@@ -1,0 +1,10 @@
+{% if ok %}
+<p class="adm-alert" role="status"><span class="font-semibold">Listo.</span> {{ messages[0] }}</p>
+{% else %}
+<div class="adm-alert" role="alert">
+  <p class="font-semibold">Revise lo siguiente:</p>
+  <ul class="mt-1 list-disc pl-5">
+    {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}

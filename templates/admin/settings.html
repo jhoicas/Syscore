@@ -1,0 +1,76 @@
+{% extends "admin/shell.html" %}
+{% block title %}Ajustes | Syscore Admin{% endblock %}
+{% block content %}
+<h1 class="adm-h1">Ajustes y WhatsApp</h1>
+<p class="mt-1 max-w-2xl text-ink-soft">Estos datos alimentan el botón flotante de WhatsApp, los botones de contacto, el pie de página y los datos estructurados del sitio.</p>
+
+<form hx-post="/admin/settings" hx-target="#settings-feedback" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" class="mt-8 max-w-4xl">
+  <fieldset class="grid gap-4 border-t border-line pt-6 md:grid-cols-2">
+    <legend class="adm-h2 mb-4">WhatsApp</legend>
+    <div>
+      <label for="whatsapp_number" class="adm-label">Número de WhatsApp</label>
+      <input id="whatsapp_number" class="adm-input" name="whatsapp_number" value="{{ f.whatsapp_number }}" required inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" autocomplete="off" aria-describedby="whatsapp_number_hint">
+      <span id="whatsapp_number_hint" class="adm-hint">Solo dígitos con código de país, sin + ni espacios. Ejemplo: 573184705573.</span>
+    </div>
+    <div class="md:col-span-2">
+      <label for="whatsapp_default_message" class="adm-label">Mensaje inicial</label>
+      <textarea id="whatsapp_default_message" class="adm-input" name="whatsapp_default_message" rows="3" maxlength="500" required>{{ f.whatsapp_default_message }}</textarea>
+      <span class="adm-hint">Texto que aparece escrito cuando la persona abre el chat.</span>
+      {% if !f.wa_link.is_empty() %}<a class="adm-link mt-1 inline-flex min-h-11 items-center text-sm" href="{{ f.wa_link }}" target="_blank" rel="noopener">Probar el enlace guardado</a>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-8 grid gap-4 border-t border-line pt-6 md:grid-cols-2">
+    <legend class="adm-h2 mb-4">Empresa</legend>
+    <div>
+      <label for="company_name" class="adm-label">Nombre de la empresa</label>
+      <input id="company_name" class="adm-input" name="company_name" value="{{ f.company_name }}" required maxlength="200">
+    </div>
+    <div>
+      <label for="city" class="adm-label">Ciudad</label>
+      <input id="city" class="adm-input" name="city" value="{{ f.city }}" required maxlength="100">
+    </div>
+    <div>
+      <label for="email" class="adm-label">Correo de contacto</label>
+      <input id="email" class="adm-input" type="email" name="email" value="{{ f.email }}" required maxlength="254" autocomplete="off">
+    </div>
+    <div>
+      <label for="address" class="adm-label">Dirección</label>
+      <input id="address" class="adm-input" name="address" value="{{ f.address }}" maxlength="300">
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-8 grid gap-4 border-t border-line pt-6">
+    <legend class="adm-h2 mb-4">Portada</legend>
+    <div>
+      <label for="hero_title" class="adm-label">Título de portada</label>
+      <input id="hero_title" class="adm-input" name="hero_title" value="{{ f.hero_title }}" required maxlength="200">
+    </div>
+    <div>
+      <label for="hero_subtitle" class="adm-label">Subtítulo de portada</label>
+      <textarea id="hero_subtitle" class="adm-input" name="hero_subtitle" rows="2" maxlength="400" required>{{ f.hero_subtitle }}</textarea>
+    </div>
+    <div>
+      <label for="data_policy_text" class="adm-label">Texto de autorización de datos (Ley 1581 de 2012)</label>
+      <textarea id="data_policy_text" class="adm-input" name="data_policy_text" rows="4" maxlength="4000" required>{{ f.data_policy_text }}</textarea>
+      <span class="adm-hint">Se muestra junto a la casilla del formulario de contacto. La casilla siempre empieza sin marcar.</span>
+    </div>
+  </fieldset>
+
+  <fieldset class="mt-8 grid gap-4 border-t border-line pt-6 md:grid-cols-2">
+    <legend class="adm-h2 mb-4">Redes sociales</legend>
+    {% for s in f.socials %}
+    <div>
+      <label for="{{ s.field }}" class="adm-label">{{ s.label }}</label>
+      <input id="{{ s.field }}" class="adm-input" type="url" name="{{ s.field }}" value="{{ s.value }}" maxlength="300" placeholder="https://" autocomplete="off">
+    </div>
+    {% endfor %}
+    <p class="adm-hint md:col-span-2">Deje vacío para ocultar la red. Debe empezar por https://.</p>
+  </fieldset>
+
+  <div class="sticky bottom-0 mt-8 flex flex-col gap-3 border-t border-line bg-canvas py-4 sm:flex-row sm:items-start">
+    <button type="submit" class="adm-btn w-full sm:w-auto">Guardar cambios</button>
+    <div id="settings-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "admin/shell.html" %}
+{% block title %}Biblioteca de imágenes | Syscore Admin{% endblock %}
+{% block content %}
+<h1 class="adm-h1">Biblioteca de imágenes</h1>
+<p class="mt-1 max-w-2xl text-ink-soft">JPEG, PNG, WebP o AVIF, hasta 5 MiB. El texto alternativo es obligatorio: describe la imagen para quien no puede verla.</p>
+
+<form hx-post="/admin/media" hx-encoding="multipart/form-data" hx-target="#upload-feedback" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" class="mt-8 max-w-3xl border-t border-line pt-6">
+  <h2 class="adm-h2">Subir imagen</h2>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div>
+      <label for="file" class="adm-label">Archivo</label>
+      <input id="file" class="adm-input file:mr-3 file:border-0 file:bg-surface file:px-3 file:py-1 file:text-ink" type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif" required>
+    </div>
+    <div>
+      <label for="alt_text" class="adm-label">Texto alternativo</label>
+      <input id="alt_text" class="adm-input" name="alt_text" required maxlength="300" placeholder="Ej.: Rack de servidores con cableado ordenado" autocomplete="off">
+    </div>
+  </div>
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
+    <button type="submit" class="adm-btn w-full sm:w-auto">Subir imagen</button>
+    <div id="upload-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
+  </div>
+</form>
+
+<section class="mt-10 border-t border-line pt-6" aria-labelledby="gallery-title">
+  <h2 id="gallery-title" class="adm-h2">Imágenes ({{ items.len() }})</h2>
+  {% if items.is_empty() %}
+  <p class="mt-4 text-ink-soft">Aún no hay imágenes.</p>
+  {% else %}
+  <ul class="mt-4 grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    {% for m in items %}{% include "admin/partials/media_item.html" %}{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

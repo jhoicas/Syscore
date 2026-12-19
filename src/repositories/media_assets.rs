@@ -45,3 +45,26 @@ pub async fn delete(pool: &PgPool, id: Uuid) -> sqlx::Result<u64> {
         .await?
         .rows_affected())
 }
+
+pub async fn count(pool: &PgPool) -> sqlx::Result<i64> {
+    sqlx::query_scalar("select count(*) from public.media_assets").fetch_one(pool).await
+}
+
+pub async fn update_alt(pool: &PgPool, id: Uuid, alt_text: &str) -> sqlx::Result<Option<MediaAsset>> {
+    sqlx::query_as(concat!("update public.media_assets set alt_text = $2 where id = $1 returning ", cols!(), ""))
+        .bind(id)
+        .bind(alt_text)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Titulos de servicios y secciones que usan esta URL como imagen (para no dejar enlaces rotos al borrar).
+pub async fn used_by(pool: &PgPool, url: &str) -> sqlx::Result<Vec<String>> {
+    sqlx::query_scalar(
+        "select title from public.services where image_url = $1 \
+         union all select title from public.page_sections where image_url = $1",
+    )
+    .bind(url)
+    .fetch_all(pool)
+    .await
+}

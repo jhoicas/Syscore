@@ -29,11 +29,35 @@ pub async fn list(pool: &PgPool, limit: i64) -> sqlx::Result<Vec<Lead>> {
         .await
 }
 
-pub async fn set_status(pool: &PgPool, id: Uuid, status: &str) -> sqlx::Result<u64> {
-    Ok(sqlx::query("update public.leads set status = $2 where id = $1")
+pub async fn list_filtered(pool: &PgPool, status: Option<&str>, limit: i64) -> sqlx::Result<Vec<Lead>> {
+    sqlx::query_as(concat!(
+        "select ", cols!(), " from public.leads where ($1::text is null or status = $1) \
+         order by created_at desc limit $2"
+    ))
+    .bind(status)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn find_by_id(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<Lead>> {
+    sqlx::query_as(concat!("select ", cols!(), " from public.leads where id = $1"))
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}
+
+pub async fn set_status(pool: &PgPool, id: Uuid, status: &str) -> sqlx::Result<Option<Lead>> {
+    sqlx::query_as(concat!("update public.leads set status = $2 where id = $1 returning ", cols!(), ""))
         .bind(id)
         .bind(status)
-        .execute(pool)
-        .await?
-        .rows_affected())
+        .fetch_optional(pool)
+        .await
+}
+
+/// Cantidad de leads por estado: `(estado, total)`.
+pub async fn counts_by_status(pool: &PgPool) -> sqlx::Result<Vec<(String, i64)>> {
+    sqlx::query_as("select status, count(*) from public.leads group by status")
+        .fetch_all(pool)
+        .await
 }

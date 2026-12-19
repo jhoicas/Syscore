@@ -4,11 +4,92 @@
 @source "../../templates";
 
 @theme {
-  /* Tokens definitivos: ver DESIGN.md */
+  /* Tokens definitivos: ver DESIGN.md (6 roles de color + 1 acento) */
   --color-canvas: #0d0f12;
   --color-surface: #161a20;
   --color-line: #2a313b;
   --color-ink: #eef1f4;
   --color-ink-soft: #9aa5b1;
+  --color-mute: #5b6673;
   --color-accent: #ffb000;
+
+  /* Dos familias. Display condensada tecnica; texto en sans neutra. Nunca Inter ni Roboto. */
+  --font-display: "Barlow Condensed", "Archivo Narrow", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   Panel /admin: componentes con prefijo adm-. Solo se usan en templates/admin,
+   asi que no alteran las paginas publicas. Ritmo base de 4px.
+   Areas tactiles de al menos 44px (min-h-11) en botones y campos.
+   --------------------------------------------------------------------------- */
+@layer components {
+  .adm-btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 border border-accent bg-accent px-4 py-2 text-sm font-semibold text-canvas;
+    @apply hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .adm-btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 border border-line bg-transparent px-4 py-2 text-sm font-medium text-ink;
+    @apply hover:border-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .adm-btn-sm {
+    @apply min-h-9 px-3 py-1 text-xs;
+  }
+  .adm-input {
+    @apply block min-h-11 w-full border border-line bg-canvas px-3 py-2 text-base text-ink placeholder:text-mute;
+    @apply focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent;
+  }
+  textarea.adm-input {
+    @apply min-h-28 leading-relaxed;
+  }
+  .adm-label {
+    @apply mb-1 block text-sm font-medium text-ink;
+  }
+  .adm-hint {
+    @apply mt-1 block text-xs text-ink-soft;
+  }
+  .adm-check {
+    @apply size-5 shrink-0 accent-accent;
+  }
+  .adm-link {
+    @apply text-accent underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .adm-h1 {
+    @apply font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl;
+  }
+  .adm-h2 {
+    @apply font-display text-xl font-semibold leading-tight;
+  }
+  .adm-tag {
+    @apply inline-flex items-center border border-line px-2 py-0.5 text-xs text-ink-soft;
+  }
+  .adm-tag-on {
+    @apply border-accent text-accent;
+  }
+  .adm-th {
+    @apply px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-ink-soft;
+  }
+  .adm-td {
+    @apply px-3 py-3 align-middle text-sm;
+  }
+  /* Avisos de HTMX: el estado se dice con texto y borde, no solo con color. */
+  .adm-alert {
+    @apply border border-line border-l-4 border-l-accent bg-surface px-4 py-3 text-sm;
+  }
+}
+
+/* Indicador de carga de HTMX (se desactivan los estilos inyectados para cumplir la CSP). */
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 150ms ease-in;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htmx-indicator {
+    transition: none;
+  }
 }

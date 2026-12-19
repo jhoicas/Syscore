@@ -19,6 +19,11 @@ Esquema en `migrations/` (`0001_init.sql`, `0002_seed_content.sql`). RLS activo 
 
 ## Auth del CMS
 `axum-login` + `tower-sessions` + `tower-sessions-sqlx-store`. Roles `owner` y `editor`. Cookies HttpOnly, Secure, SameSite=Strict.
+- `owner`: todo, incluida la gestion de administradores (`/admin/users`).
+- `editor`: edita contenido, servicios, secciones, media, leads y ajustes; **sin** permiso para gestionar usuarios administradores (403).
+
+## Panel /admin
+Askama + HTMX + Tailwind v4, estilo de `DESIGN.md`. Cada guardado de ajustes, servicios y secciones llama a `refresh_cache(&pool)`. Imagenes: trait `MediaStorage` (`SupabaseStorage` en produccion, `MemoryStorage` en pruebas), maximo 5 MiB, JPEG/PNG/WebP/AVIF validados por magic bytes y `alt_text` obligatorio. HTMX y `admin.js` se sirven desde `/static/js/` (self-hosted): la CSP no permite scripts ni manejadores en linea; una prueba lo vigila.
 
 ## Seguridad
 - `tower-governor` en `/admin/login` y `POST /api/leads`. IP real desde `CLIENT_IP_HEADER` (por defecto `cf-connecting-ip`).
@@ -42,6 +47,9 @@ Prohibido:
 - Testimonios, cifras o estadisticas inventadas. Solo datos reales verificables.
 
 Reglas de sistema: maximo 2 familias tipograficas; 6 tokens de color por rol + 1 acento; ritmo base de 4px. Ver `DESIGN.md`.
+
+## Diseno responsivo (mobile-first, obligatorio)
+Toda vista publica y de `/admin` se disena primero para movil y se amplia con breakpoints. Antes de dar una vista por terminada, verificar en **movil ~390px, tableta ~768px y escritorio ~1440px**: sin desborde horizontal de la pagina (las tablas anchas hacen scroll dentro de su contenedor), formularios en una columna en movil y dos en escritorio, menu colapsable en movil, y botones, campos y enlaces de accion con area tactil de al menos 44px.
 
 ## Convenciones
 - Idioma del sitio: espanol de Colombia (`es-CO`). Un solo rotulo de accion principal en todo el sitio.

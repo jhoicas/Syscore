@@ -50,7 +50,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         None => tracing::info!("IP del cliente desde el par TCP (CLIENT_IP_HEADER vacio)"),
     }
 
-    let state = AppState { pool, cache, config: cfg.clone() };
+    let supabase = services::storage::SupabaseStorage::from_config(&cfg);
+    if !supabase.is_configured() {
+        tracing::warn!("SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY vacios: la subida de imagenes quedara desactivada");
+    }
+    let storage: services::storage::SharedStorage = Arc::new(supabase);
+
+    let state = AppState { pool, cache, config: cfg.clone(), storage };
     let app = routes::router(state, auth_layer, &limiters);
 
     let addr = SocketAddr::from(([0, 0, 0, 0], cfg.port));

@@ -1,20 +1,38 @@
-{% extends "admin/layout.html" %}
+{% extends "admin/shell.html" %}
 {% block title %}Panel | Syscore Admin{% endblock %}
-{% block body %}
-<main>
-  <h1>Panel</h1>
-  <p>{{ user.full_name }} ({% if is_owner %}Propietario{% else %}Editor{% endif %})</p>
-  <nav aria-label="Administracion">
-    <ul>
-      <li><a href="/admin/leads">Solicitudes de contacto</a></li>
-      {% if is_owner %}<li><a href="/admin/users">Administradores</a></li>{% endif %}
-    </ul>
-  </nav>
-  <form method="post" action="/admin/cache/refresh">
-    <button type="submit">Actualizar contenido publico</button>
+{% block content %}
+<h1 class="adm-h1">Panel</h1>
+<p class="mt-1 text-ink-soft">Hola, {{ shell.user_name }}.</p>
+
+<dl class="mt-8 grid border-t border-l border-line sm:grid-cols-2 xl:grid-cols-4">
+  <div class="border-r border-b border-line p-5">
+    <dt class="text-sm text-ink-soft">Solicitudes nuevas</dt>
+    <dd class="mt-2 font-display text-4xl font-semibold">{{ new_leads }}</dd>
+    <a class="adm-link mt-1 inline-flex min-h-11 items-center text-sm" href="/admin/leads?estado=nuevo">Ver solicitudes</a>
+  </div>
+  <div class="border-r border-b border-line p-5">
+    <dt class="text-sm text-ink-soft">Servicios activos</dt>
+    <dd class="mt-2 font-display text-4xl font-semibold">{{ active_services }}</dd>
+    <a class="adm-link mt-1 inline-flex min-h-11 items-center text-sm" href="/admin/services">Administrar servicios</a>
+  </div>
+  <div class="border-r border-b border-line p-5">
+    <dt class="text-sm text-ink-soft">Imágenes en biblioteca</dt>
+    <dd class="mt-2 font-display text-4xl font-semibold">{{ media_count }}</dd>
+    <a class="adm-link mt-1 inline-flex min-h-11 items-center text-sm" href="/admin/media">Abrir biblioteca</a>
+  </div>
+  <div class="border-r border-b border-line p-5">
+    <dt class="text-sm text-ink-soft">WhatsApp vigente en el sitio</dt>
+    <dd class="mt-2 break-words font-display text-2xl font-semibold sm:text-3xl">{% if whatsapp_display.is_empty() %}Sin configurar{% else %}{{ whatsapp_display }}{% endif %}</dd>
+    <a class="adm-link mt-1 inline-flex min-h-11 items-center text-sm" href="/admin/settings">Cambiar número</a>
+    {% if !wa_link.is_empty() %}<a class="adm-link mt-1 ml-4 inline-flex min-h-11 items-center text-sm" href="{{ wa_link }}" target="_blank" rel="noopener">Probar enlace</a>{% endif %}
+  </div>
+</dl>
+
+<section class="mt-10 max-w-2xl" aria-labelledby="cache-title">
+  <h2 id="cache-title" class="adm-h2">Contenido público</h2>
+  <p class="mt-2 text-sm text-ink-soft">Cada guardado del panel actualiza el sitio al instante. Use este botón solo si editó la base de datos a mano.</p>
+  <form method="post" action="/admin/cache/refresh" class="mt-4">
+    <button type="submit" class="adm-btn-ghost">Actualizar contenido público</button>
   </form>
-  <form method="post" action="/admin/logout">
-    <button type="submit">Salir</button>
-  </form>
-</main>
+</section>
 {% endblock %}

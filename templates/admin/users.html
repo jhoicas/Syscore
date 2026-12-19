@@ -1,23 +1,40 @@
-{% extends "admin/layout.html" %}
+{% extends "admin/shell.html" %}
 {% block title %}Administradores | Syscore Admin{% endblock %}
-{% block body %}
-<main>
-  <p><a href="/admin">Volver al panel</a></p>
-  <h1>Administradores</h1>
-  <table>
-    <thead>
-      <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th></tr>
-    </thead>
-    <tbody>
-      {% for u in users %}
-      <tr>
-        <td>{{ u.full_name }}</td>
-        <td>{{ u.email }}</td>
-        <td>{{ u.role }}</td>
-        <td>{% if u.is_active %}Activo{% else %}Inactivo{% endif %}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</main>
+{% block content %}
+<h1 class="adm-h1">Administradores</h1>
+<p class="mt-1 max-w-2xl text-ink-soft">Propietario: control total, incluida esta página. Editor: contenido, imágenes, solicitudes y ajustes; no gestiona administradores.</p>
+
+<ul class="mt-8 divide-y divide-line border-t border-line">
+  {% for u in users %}{% include "admin/partials/user_row.html" %}{% endfor %}
+</ul>
+
+<form hx-post="/admin/users" hx-target="#user-feedback" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" class="mt-10 max-w-3xl border-t border-line pt-6">
+  <h2 class="adm-h2">Nuevo administrador</h2>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div>
+      <label for="new_full_name" class="adm-label">Nombre</label>
+      <input id="new_full_name" class="adm-input" name="full_name" required maxlength="200" autocomplete="off">
+    </div>
+    <div>
+      <label for="new_email" class="adm-label">Correo</label>
+      <input id="new_email" class="adm-input" type="email" name="email" required maxlength="254" autocomplete="off" autocapitalize="none">
+    </div>
+    <div>
+      <label for="new_role" class="adm-label">Rol</label>
+      <select id="new_role" class="adm-input" name="role" required>
+        <option value="editor" selected>Editor</option>
+        <option value="owner">Propietario</option>
+      </select>
+    </div>
+    <div>
+      <label for="new_password" class="adm-label">Contraseña inicial</label>
+      <input id="new_password" class="adm-input" type="password" name="password" required minlength="{{ min_password }}" maxlength="128" autocomplete="new-password" aria-describedby="new_password_hint">
+      <span id="new_password_hint" class="adm-hint">Mínimo {{ min_password }} caracteres. Compártala por un canal seguro.</span>
+    </div>
+  </div>
+  <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start">
+    <button type="submit" class="adm-btn w-full sm:w-auto">Crear administrador</button>
+    <div id="user-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
+  </div>
+</form>
 {% endblock %}

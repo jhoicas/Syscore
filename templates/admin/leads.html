@@ -1,29 +1,21 @@
-{% extends "admin/layout.html" %}
+{% extends "admin/shell.html" %}
 {% block title %}Solicitudes | Syscore Admin{% endblock %}
-{% block body %}
-<main>
-  <p><a href="/admin">Volver al panel</a></p>
-  <h1>Solicitudes de contacto</h1>
-  {% if leads.is_empty() %}
-  <p>Aun no hay solicitudes.</p>
-  {% else %}
-  <table>
-    <thead>
-      <tr><th>Nombre</th><th>Correo</th><th>Telefono</th><th>Mensaje</th><th>Estado</th><th>Autorizacion de datos</th></tr>
-    </thead>
-    <tbody>
-      {% for lead in leads %}
-      <tr>
-        <td>{{ lead.full_name }}</td>
-        <td>{% if let Some(e) = lead.email %}{{ e }}{% endif %}</td>
-        <td>{% if let Some(p) = lead.phone %}{{ p }}{% endif %}</td>
-        <td>{% if let Some(m) = lead.message %}{{ m }}{% endif %}</td>
-        <td>{{ lead.status }}</td>
-        <td>{{ lead.consent_timestamp }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% endif %}
-</main>
+{% block content %}
+<h1 class="adm-h1">Solicitudes de contacto</h1>
+<p class="mt-1 max-w-2xl text-ink-soft">Cada solicitud guarda la fecha en que la persona autorizó el tratamiento de sus datos (Ley 1581 de 2012).</p>
+
+<nav aria-label="Filtrar por estado" hx-boost="true" class="mt-6 flex flex-wrap gap-2">
+  {% for t in tabs %}
+  <a href="{% if t.key.is_empty() %}/admin/leads{% else %}/admin/leads?estado={{ t.key }}{% endif %}"
+     class="adm-btn-ghost {% if t.current %}border-accent text-accent{% endif %}" {% if t.current %}aria-current="page"{% endif %}>{{ t.label }} ({{ t.count }})</a>
+  {% endfor %}
+</nav>
+
+{% if leads.is_empty() %}
+<p class="mt-8 border-t border-line pt-6 text-ink-soft">No hay solicitudes en esta vista.</p>
+{% else %}
+<ul class="mt-6 divide-y divide-line border-t border-line">
+  {% for l in leads %}{% include "admin/partials/lead_item.html" %}{% endfor %}
+</ul>
+{% endif %}
 {% endblock %}

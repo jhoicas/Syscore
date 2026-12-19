@@ -1,0 +1,31 @@
+{% extends "admin/shell.html" %}
+{% block title %}Portada | Syscore Admin{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="adm-h1">Portada</h1>
+    <p class="mt-1 max-w-2xl text-ink-soft">Secciones o actos de la portada, en el orden en que se recorren al desplazarse.</p>
+  </div>
+  <a href="/admin/sections/new" class="adm-btn w-full sm:w-auto">Nueva sección</a>
+</div>
+
+{% if sections.is_empty() %}
+<p class="mt-8 border-t border-line pt-6 text-ink-soft">Aún no hay secciones.</p>
+{% else %}
+<div class="relative mt-8 overflow-x-auto border-t border-line">
+  <table class="w-full min-w-[40rem] border-collapse">
+    <thead>
+      <tr class="border-b border-line">
+        <th scope="col" class="adm-th">Orden</th>
+        <th scope="col" class="adm-th">Sección</th>
+        <th scope="col" class="adm-th">Estado</th>
+        <th scope="col" class="adm-th"><span class="sr-only">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for s in sections %}{% include "admin/partials/section_row.html" %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

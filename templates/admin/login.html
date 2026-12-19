@@ -1,15 +1,22 @@
 {% extends "admin/layout.html" %}
 {% block title %}Ingreso | Syscore Admin{% endblock %}
 {% block body %}
-<main>
-  <h1>Ingreso</h1>
+<main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-10 sm:px-6">
+  <p class="font-display text-2xl font-semibold">Syscore <span class="text-ink-soft">Admin</span></p>
+  <h1 class="adm-h1 mt-6">Ingreso</h1>
   {% if let Some(message) = error %}
-  <p role="alert">{{ message }}</p>
+  <p role="alert" class="adm-alert mt-4">{{ message }}</p>
   {% endif %}
-  <form method="post" action="/admin/login">
-    <label>Correo <input type="email" name="email" required autocomplete="username"></label>
-    <label>Contrasena <input type="password" name="password" required autocomplete="current-password"></label>
-    <button type="submit">Entrar</button>
+  <form method="post" action="/admin/login" class="mt-6 grid gap-4 border-t border-line pt-6">
+    <div>
+      <label for="email" class="adm-label">Correo</label>
+      <input id="email" class="adm-input" type="email" name="email" required autocomplete="username" autocapitalize="none" spellcheck="false">
+    </div>
+    <div>
+      <label for="password" class="adm-label">Contraseña</label>
+      <input id="password" class="adm-input" type="password" name="password" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="adm-btn w-full sm:w-auto">Entrar</button>
   </form>
 </main>
 {% endblock %}

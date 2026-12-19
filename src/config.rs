@@ -1,12 +1,10 @@
 //! Configuracion leida del entorno (ver `.env.example`).
 use std::env;
 
-// Los campos supabase_* los consume Storage en el Prompt 4.
-#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct Config {
     pub database_url: String,
-    /// Solo backend. Nunca exponer al navegador. Se usa desde el Prompt 4 (Storage).
+    /// Solo backend. Nunca exponer al navegador. La usa solo el cliente de Storage.
     pub supabase_url: String,
     pub supabase_service_role_key: String,
     pub supabase_bucket: String,

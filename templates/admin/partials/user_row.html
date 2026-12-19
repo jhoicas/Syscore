@@ -1,0 +1,31 @@
+<li id="user-{{ u.id }}" class="py-5">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div class="min-w-0">
+      <p class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold">{{ u.full_name }}</span>
+        <span class="adm-tag">{{ u.role_label }}</span>
+        {% if u.is_active %}<span class="adm-tag adm-tag-on">Activo</span>{% else %}<span class="adm-tag">Inactivo</span>{% endif %}
+        {% if u.is_self %}<span class="adm-tag">Usted</span>{% endif %}
+      </p>
+      <p class="mt-1 break-all text-sm text-ink-soft">{{ u.email }}</p>
+      <p class="mt-1 text-xs text-ink-soft">Creado {{ u.created }}</p>
+    </div>
+    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:justify-end">
+      {% if !u.is_self %}
+      <form hx-post="/admin/users/{{ u.id }}/active" hx-target="#user-{{ u.id }}" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <input type="hidden" name="active" value="{% if u.is_active %}false{% else %}true{% endif %}">
+        <button type="submit" class="adm-btn-ghost adm-btn-sm">{% if u.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+      </form>
+      {% endif %}
+      <details class="relative">
+        <summary class="adm-btn-ghost adm-btn-sm cursor-pointer list-none">Restablecer contraseña</summary>
+        <form hx-post="/admin/users/{{ u.id }}/password" hx-target="#user-msg-{{ u.id }}" hx-swap="innerHTML" hx-disabled-elt="find button" class="mt-2 grid gap-2 sm:w-72">
+          <label for="pw-{{ u.id }}" class="adm-label">Nueva contraseña</label>
+          <input id="pw-{{ u.id }}" class="adm-input" type="password" name="password" required minlength="{{ min_password }}" maxlength="128" autocomplete="new-password">
+          <button type="submit" class="adm-btn adm-btn-sm">Guardar contraseña</button>
+        </form>
+      </details>
+    </div>
+  </div>
+  <div id="user-msg-{{ u.id }}" class="mt-3" aria-live="polite"></div>
+</li>

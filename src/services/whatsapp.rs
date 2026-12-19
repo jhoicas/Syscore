@@ -24,6 +24,21 @@ pub fn whatsapp_link(number: &str, message: &str) -> String {
     }
 }
 
+/// Enlace para abrir el chat de WhatsApp con la persona que dejo su telefono.
+/// Celular colombiano de 10 digitos (empieza por 3) se completa con el indicativo 57;
+/// un numero de 11 a 15 digitos se toma como ya internacional. Otro formato: sin enlace.
+pub fn lead_chat_link(phone: &str, name: &str, company: &str) -> Option<String> {
+    let digits: String = phone.chars().filter(char::is_ascii_digit).collect();
+    let international = match digits.len() {
+        10 if digits.starts_with('3') => format!("57{digits}"),
+        11..=15 => digits,
+        _ => return None,
+    };
+    let first_name = name.split_whitespace().next().unwrap_or("");
+    let message = format!("Hola {first_name}, le escribimos de {company} por su solicitud de contacto.");
+    Some(whatsapp_link(&international, &message))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,5 +59,20 @@ mod tests {
     #[test]
     fn encodes_reserved_characters() {
         assert_eq!(whatsapp_link("57300", "a&b=c#d"), "https://wa.me/57300?text=a%26b%3Dc%23d");
+    }
+
+    #[test]
+    fn lead_chat_link_completes_colombian_mobiles() {
+        let link = lead_chat_link("318 470 5573", "Ana Maria Perez", "SYSCORE S.A.S.").unwrap();
+        assert!(link.starts_with("https://wa.me/573184705573?text=Hola%20Ana%2C"), "{link}");
+    }
+
+    #[test]
+    fn lead_chat_link_keeps_international_and_rejects_unusable_numbers() {
+        assert!(lead_chat_link("+57 318 470 5573", "A", "S").unwrap().starts_with("https://wa.me/573184705573?"));
+        assert!(lead_chat_link("+1 305 555 0100", "A", "S").unwrap().starts_with("https://wa.me/13055550100?"));
+        for bad in ["", "602 555 1234", "12345", "abc"] {
+            assert!(lead_chat_link(bad, "A", "S").is_none(), "{bad:?}");
+        }
     }
 }

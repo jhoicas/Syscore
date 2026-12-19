@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  {# Las respuestas 4xx/5xx de los formularios traen un aviso que se debe mostrar. Sin eval ni scripts en linea (CSP). #}
+  <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}],"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"historyCacheSize":0}'>
   <title>{% block title %}Syscore Admin{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/htmx.min.js" defer></script>
+  <script src="/static/js/admin.js" defer></script>
 </head>
-<body>
+<body class="min-h-dvh bg-canvas font-sans text-base text-ink antialiased">
   {% block body %}{% endblock %}
 </body>
 </html>

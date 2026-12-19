@@ -74,3 +74,23 @@ pub async fn delete(pool: &PgPool, id: Uuid) -> sqlx::Result<u64> {
         .await?
         .rows_affected())
 }
+
+pub async fn count_active(pool: &PgPool) -> sqlx::Result<i64> {
+    sqlx::query_scalar("select count(*) from public.services where is_active").fetch_one(pool).await
+}
+
+pub async fn set_active(pool: &PgPool, id: Uuid, is_active: bool) -> sqlx::Result<Option<Service>> {
+    sqlx::query_as(concat!("update public.services set is_active = $2 where id = $1 returning ", cols!(), ""))
+        .bind(id)
+        .bind(is_active)
+        .fetch_optional(pool)
+        .await
+}
+
+pub async fn set_sort_order(pool: &PgPool, id: Uuid, sort_order: i32) -> sqlx::Result<Option<Service>> {
+    sqlx::query_as(concat!("update public.services set sort_order = $2 where id = $1 returning ", cols!(), ""))
+        .bind(id)
+        .bind(sort_order)
+        .fetch_optional(pool)
+        .await
+}

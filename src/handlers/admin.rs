@@ -1,7 +1,8 @@
-//! Handlers del CMS (`/admin`). Prompt 3: acceso, sesion y paneles base.
-//! El CRUD completo y la subida de media llegan en el Prompt 4.
-use crate::auth::{AdminUser, AuthSession, Credentials, Role};
+//! Handlers del CMS (`/admin`): acceso, sesion y panel de resumen.
+//! Ajustes, contenido, media, leads y administradores viven en los modulos `admin_*`.
+use crate::auth::{AuthSession, Credentials};
 use crate::error::{AppError, AppResult};
+use crate::handlers::admin_ui::{current_user, display_phone, page, Shell};
 use crate::repositories;
 use crate::state::AppState;
 use askama::Template;
@@ -13,7 +14,7 @@ use axum::{
 use serde::Deserialize;
 
 /// Mensaje unico para cualquier fallo de acceso: no revela si el correo existe.
-pub const LOGIN_ERROR: &str = "Correo o contrasena incorrectos.";
+pub const LOGIN_ERROR: &str = "Correo o contraseña incorrectos.";
 
 #[derive(Template)]
 #[template(path = "admin/login.html")]
@@ -24,27 +25,12 @@ pub struct LoginTemplate {
 #[derive(Template)]
 #[template(path = "admin/dashboard.html")]
 pub struct DashboardTemplate {
-    pub user: AdminUser,
-    pub is_owner: bool,
-}
-
-#[derive(Template)]
-#[template(path = "admin/leads.html")]
-pub struct LeadsTemplate {
-    pub leads: Vec<crate::models::Lead>,
-}
-
-pub struct UserView {
-    pub email: String,
-    pub full_name: String,
-    pub role: &'static str,
-    pub is_active: bool,
-}
-
-#[derive(Template)]
-#[template(path = "admin/users.html")]
-pub struct UsersTemplate {
-    pub users: Vec<UserView>,
+    pub shell: Shell,
+    pub new_leads: i64,
+    pub active_services: i64,
+    pub media_count: i64,
+    pub whatsapp_display: String,
+    pub wa_link: String,
 }
 
 #[derive(Deserialize)]
@@ -87,33 +73,28 @@ pub async fn logout(auth: AuthSession) -> AppResult<Redirect> {
     Ok(Redirect::to("/admin/login"))
 }
 
-pub async fn dashboard(auth: AuthSession) -> AppResult<Html<String>> {
-    let user = auth.user().await.ok_or(AppError::NotFound)?;
-    let is_owner = user.role == Role::Owner;
-    Ok(Html(DashboardTemplate { user, is_owner }.render()?))
+pub async fn dashboard(State(state): State<AppState>, auth: AuthSession) -> AppResult<Html<String>> {
+    let user = current_user(&auth).await?;
+    let (by_status, active_services, media_count) = tokio::try_join!(
+        repositories::leads::counts_by_status(&state.pool),
+        repositories::services::count_active(&state.pool),
+        repositories::media_assets::count(&state.pool),
+    )?;
+    let new_leads = by_status.iter().find(|(status, _)| status == "nuevo").map_or(0, |(_, n)| *n);
+    let cache = state.cache.snapshot().await;
+    let whatsapp_display = cache.settings.as_ref().map(|s| display_phone(&s.whatsapp_number)).unwrap_or_default();
+    page(DashboardTemplate {
+        shell: Shell::new(&user, "panel"),
+        new_leads,
+        active_services,
+        media_count,
+        whatsapp_display,
+        wa_link: cache.whatsapp_link(),
+    })
 }
 
-pub async fn leads(State(state): State<AppState>) -> AppResult<Html<String>> {
-    let leads = repositories::leads::list(&state.pool, 200).await?;
-    Ok(Html(LeadsTemplate { leads }.render()?))
-}
-
-pub async fn users(State(state): State<AppState>) -> AppResult<Html<String>> {
-    let rows = repositories::admin_users::list(&state.pool).await?;
-    let users = rows
-        .into_iter()
-        .map(|r| UserView {
-            email: r.email,
-            full_name: r.full_name,
-            role: if r.role == "owner" { "Propietario" } else { "Editor" },
-            is_active: r.is_active,
-        })
-        .collect();
-    Ok(Html(UsersTemplate { users }.render()?))
-}
-
-/// Recarga la cache publica. Los guardados del CMS (Prompt 4) llaman a `refresh_cache`
-/// por si mismos; este endpoint sirve para refrescar tras editar la base a mano.
+/// Recarga la cache publica. Cada guardado del CMS llama a `refresh_cache` por si mismo;
+/// este endpoint sirve para refrescar tras editar la base a mano.
 pub async fn refresh_cache(State(state): State<AppState>) -> AppResult<Redirect> {
     state.cache.refresh_cache(&state.pool).await?;
     Ok(Redirect::to("/admin"))

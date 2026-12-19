@@ -1,0 +1,58 @@
+{% extends "admin/shell.html" %}
+{% block title %}{% if id.is_some() %}Editar servicio{% else %}Nuevo servicio{% endif %} | Syscore Admin{% endblock %}
+{% block content %}
+<p><a class="adm-link text-sm" href="/admin/services" hx-boost="true">Volver a servicios</a></p>
+<h1 class="adm-h1 mt-2">{% if id.is_some() %}Editar servicio{% else %}Nuevo servicio{% endif %}</h1>
+
+<form {% if let Some(id) = id %}hx-post="/admin/services/{{ id }}"{% else %}hx-post="/admin/services"{% endif %}
+      hx-target="#form-feedback" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" class="mt-8 max-w-4xl">
+  <div class="grid gap-4 border-t border-line pt-6 md:grid-cols-2">
+    <div>
+      <label for="title" class="adm-label">Título</label>
+      <input id="title" class="adm-input" name="title" value="{{ f.title }}" required maxlength="200">
+    </div>
+    <div>
+      <label for="slug" class="adm-label">Dirección (slug)</label>
+      <input id="slug" class="adm-input" name="slug" value="{{ f.slug }}" maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" aria-describedby="slug_hint">
+      <span id="slug_hint" class="adm-hint">Parte final de la URL pública. Si la deja vacía se genera desde el título.</span>
+    </div>
+    <div class="md:col-span-2">
+      <label for="summary" class="adm-label">Resumen</label>
+      <textarea id="summary" class="adm-input" name="summary" rows="2" maxlength="400" required>{{ f.summary }}</textarea>
+    </div>
+    <div class="md:col-span-2">
+      <label for="body" class="adm-label">Contenido</label>
+      <textarea id="body" class="adm-input min-h-48" name="body" rows="8" maxlength="20000">{{ f.body }}</textarea>
+      <span class="adm-hint">Separe los párrafos con una línea en blanco.</span>
+    </div>
+    <div class="md:col-span-2">{% include "admin/partials/media_picker.html" %}</div>
+    <div>
+      <label for="icon" class="adm-label">Ícono</label>
+      <input id="icon" class="adm-input" name="icon" value="{{ f.icon }}" maxlength="60" autocomplete="off">
+    </div>
+    <div>
+      <label for="sort_order" class="adm-label">Orden</label>
+      <input id="sort_order" class="adm-input" type="number" min="0" max="100000" name="sort_order" value="{{ f.sort_order }}">
+      <span class="adm-hint">Menor número aparece primero.</span>
+    </div>
+    <div>
+      <label for="seo_title" class="adm-label">Título SEO</label>
+      <input id="seo_title" class="adm-input" name="seo_title" value="{{ f.seo_title }}" maxlength="120">
+    </div>
+    <div>
+      <label for="seo_description" class="adm-label">Descripción SEO</label>
+      <textarea id="seo_description" class="adm-input min-h-20" name="seo_description" rows="2" maxlength="320">{{ f.seo_description }}</textarea>
+      <span class="adm-hint">Hasta 320 caracteres.</span>
+    </div>
+    <div class="flex flex-col gap-3 md:col-span-2 sm:flex-row sm:gap-8">
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_active" {% if f.is_active %}checked{% endif %}> Activo (visible en el sitio)</label>
+      <label class="flex min-h-11 items-center gap-3"><input class="adm-check" type="checkbox" name="is_featured" {% if f.is_featured %}checked{% endif %}> Destacado</label>
+    </div>
+  </div>
+
+  <div class="sticky bottom-0 mt-8 flex flex-col gap-3 border-t border-line bg-canvas py-4 sm:flex-row sm:items-start">
+    <button type="submit" class="adm-btn w-full sm:w-auto">{% if id.is_some() %}Guardar cambios{% else %}Crear servicio{% endif %}</button>
+    <div id="form-feedback" class="min-w-0 flex-1" aria-live="polite"></div>
+  </div>
+</form>
+{% endblock %}

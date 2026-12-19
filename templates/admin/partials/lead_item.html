@@ -1,0 +1,30 @@
+<li id="lead-{{ l.lead.id }}" class="py-5">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div class="min-w-0">
+      <p class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold">{{ l.lead.full_name }}</span>
+        <span class="adm-tag {% if l.lead.status == "nuevo" %}adm-tag-on{% endif %}">{{ l.lead.status }}</span>
+      </p>
+      <p class="mt-1 text-sm text-ink-soft">
+        {% if let Some(e) = l.lead.email %}<a class="adm-link break-all" href="mailto:{{ e }}">{{ e }}</a>{% endif %}
+        {% if let Some(p) = l.lead.phone %}<span class="ml-3">{{ p }}</span>{% endif %}
+      </p>
+      {% if let Some(s) = l.lead.service_interest %}<p class="mt-1 text-sm">Interés: {{ s }}</p>{% endif %}
+      {% if let Some(m) = l.lead.message %}
+      <details class="mt-2">
+        <summary class="min-h-11 cursor-pointer py-2 text-sm text-accent">Ver mensaje</summary>
+        <p class="max-w-prose whitespace-pre-line border-l-2 border-line pl-3 text-sm">{{ m }}</p>
+      </details>
+      {% endif %}
+      <p class="mt-2 text-xs text-ink-soft">Recibida {{ l.created }}. Autorización de datos aceptada el {{ l.consent }}.</p>
+    </div>
+    <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap lg:justify-end">
+      {% if let Some(link) = l.wa_link %}
+      <a class="adm-btn adm-btn-sm" href="{{ link }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      {% endif %}
+      {% if l.lead.status != "nuevo" %}<button type="button" class="adm-btn-ghost adm-btn-sm" name="status" value="nuevo" hx-post="/admin/leads/{{ l.lead.id }}/status" hx-target="#lead-{{ l.lead.id }}" hx-swap="outerHTML">Marcar nueva</button>{% endif %}
+      {% if l.lead.status != "contactado" %}<button type="button" class="adm-btn-ghost adm-btn-sm" name="status" value="contactado" hx-post="/admin/leads/{{ l.lead.id }}/status" hx-target="#lead-{{ l.lead.id }}" hx-swap="outerHTML">Marcar contactada</button>{% endif %}
+      {% if l.lead.status != "cerrado" %}<button type="button" class="adm-btn-ghost adm-btn-sm" name="status" value="cerrado" hx-post="/admin/leads/{{ l.lead.id }}/status" hx-target="#lead-{{ l.lead.id }}" hx-swap="outerHTML">Cerrar</button>{% endif %}
+    </div>
+  </div>
+</li>

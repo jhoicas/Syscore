@@ -1,0 +1,27 @@
+{# Elegir una imagen de la biblioteca: rellena el campo #image_url (admin.js). Tambien se puede pegar una URL. #}
+<div>
+  <label for="image_url" class="adm-label">Imagen</label>
+  <input id="image_url" class="adm-input" type="url" name="image_url" value="{{ f.image_url }}" maxlength="2000" placeholder="https://" autocomplete="off" aria-describedby="image_url_hint">
+  <span id="image_url_hint" class="adm-hint">Elija una imagen de la biblioteca o pegue una URL que empiece por https://.</span>
+  <div class="mt-3 flex items-start gap-3">
+    <img id="image_url_preview" src="{{ f.image_url }}" alt="Vista previa de la imagen elegida" class="h-24 w-36 border border-line object-cover" {% if f.image_url.is_empty() %}hidden{% endif %}>
+    <button type="button" class="adm-btn-ghost adm-btn-sm" data-clear-image>Quitar imagen</button>
+  </div>
+  <details class="mt-3 border border-line">
+    <summary class="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium">Biblioteca ({{ media.len() }})</summary>
+    {% if media.is_empty() %}
+    <p class="px-3 pb-3 text-sm text-ink-soft">Aún no hay imágenes. <a class="adm-link" href="/admin/media">Subir una</a>.</p>
+    {% else %}
+    <ul class="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto p-3 sm:grid-cols-3 lg:grid-cols-4">
+      {% for m in media %}
+      <li>
+        <button type="button" class="block w-full border border-line text-left hover:border-accent focus-visible:outline-2 focus-visible:outline-accent" data-pick-url="{{ m.url }}">
+          <img src="{{ m.url }}" alt="{{ m.alt_text }}" loading="lazy" class="aspect-[4/3] w-full object-cover">
+          <span class="block truncate px-2 py-1 text-xs text-ink-soft">{{ m.alt_text }}</span>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </details>
+</div>

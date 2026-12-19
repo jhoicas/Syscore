@@ -1,0 +1,41 @@
+{% extends "admin/layout.html" %}
+{% block body %}
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-canvas">Saltar al contenido</a>
+<div class="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+  <header class="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface px-4 py-2 lg:hidden">
+    <a href="/admin" class="inline-flex min-h-11 items-center gap-1.5 font-display text-xl font-semibold">Syscore <span class="text-ink-soft">Admin</span></a>
+    <button type="button" class="adm-btn-ghost" data-nav-toggle aria-controls="admin-nav" aria-expanded="false">Menú</button>
+  </header>
+
+  <aside id="admin-nav" class="hidden border-b border-line bg-surface lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r">
+    <div class="hidden px-6 py-6 lg:block">
+      <a href="/admin" class="font-display text-2xl font-semibold">Syscore <span class="text-ink-soft">Admin</span></a>
+    </div>
+    <nav aria-label="Administración" hx-boost="true" class="px-2 pb-2 lg:px-3">
+      <ul class="grid gap-1">
+        {% for item in shell.nav %}
+        <li>
+          <a href="{{ item.href }}"
+             class="flex min-h-11 items-center border-l-2 px-3 text-sm {% if item.current %}border-accent bg-canvas font-semibold text-ink{% else %}border-transparent text-ink-soft hover:text-ink{% endif %}"
+             {% if item.current %}aria-current="page"{% endif %}>{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="border-t border-line px-5 py-4 lg:mt-6">
+      <p class="text-sm font-medium">{{ shell.user_name }}</p>
+      <p class="break-all text-xs text-ink-soft">{{ shell.user_email }}</p>
+      <p class="mt-1"><span class="adm-tag">{{ shell.role_label }}</span></p>
+      <form method="post" action="/admin/logout" class="mt-3">
+        <button type="submit" class="adm-btn-ghost w-full">Salir</button>
+      </form>
+    </div>
+  </aside>
+
+  <main id="main" class="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+    {# Avisos generales de HTMX (errores de una fila, por ejemplo). #}
+    <div id="flash" role="status" aria-live="polite" class="mb-4 empty:hidden"></div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

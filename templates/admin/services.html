@@ -1,0 +1,31 @@
+{% extends "admin/shell.html" %}
+{% block title %}Servicios | Syscore Admin{% endblock %}
+{% block content %}
+<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <h1 class="adm-h1">Servicios</h1>
+    <p class="mt-1 max-w-2xl text-ink-soft">Los servicios activos aparecen en el sitio, ordenados de menor a mayor.</p>
+  </div>
+  <a href="/admin/services/new" class="adm-btn w-full sm:w-auto">Nuevo servicio</a>
+</div>
+
+{% if services.is_empty() %}
+<p class="mt-8 border-t border-line pt-6 text-ink-soft">Aún no hay servicios.</p>
+{% else %}
+<div class="relative mt-8 overflow-x-auto border-t border-line">
+  <table class="w-full min-w-[40rem] border-collapse">
+    <thead>
+      <tr class="border-b border-line">
+        <th scope="col" class="adm-th">Orden</th>
+        <th scope="col" class="adm-th">Servicio</th>
+        <th scope="col" class="adm-th">Estado</th>
+        <th scope="col" class="adm-th"><span class="sr-only">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-line">
+      {% for s in services %}{% include "admin/partials/service_row.html" %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
