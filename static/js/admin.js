@@ -40,6 +40,126 @@
     }
   }
 
+  /* ---------- spotlight del ingreso: el mismo lenguaje que el hero de la portada ----------
+     <canvas> que sigue al cursor solo con puntero fino y sin reduced-motion; ilumina en verde lima, con
+     opacidad baja, los filetes reales del acceso (columna, regla del formulario y campos).
+     Canvas 2D identico en Chrome, Safari, Firefox y Edge; cada cuadro solo lee posiciones y pinta. */
+  function spotlight(host, opts) {
+    if (reduce || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return; // sin canvas: queda la estructura estatica
+    canvas.className = 'spot';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+
+    var A = '139, 197, 34'; // #8BC522
+    var R = opts.radius || 340;
+    var dpr = 1, cw = 0, ch = 0;
+    var px = null, py = null;           // puntero en coordenadas de ventana (null = fuera)
+    var x = 0, y = 0, a = 0, running = false, fresh = true;
+
+    function size(r) {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.round(r.width), h = Math.round(r.height);
+      if (w === cw && h === ch && canvas.width === Math.round(w * dpr)) return;
+      cw = w; ch = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    function edges(el, sides, r0, out) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var l = r.left - r0.left, t = r.top - r0.top, rr = l + r.width, b = t + r.height;
+      if (sides.indexOf('t') > -1) out.push([l, t, rr, t]);
+      if (sides.indexOf('b') > -1) out.push([l, b, rr, b]);
+      if (sides.indexOf('l') > -1) out.push([l, t, l, b]);
+      if (sides.indexOf('r') > -1) out.push([rr, t, rr, b]);
+    }
+    function frame() {
+      var r = host.getBoundingClientRect();
+      var inside = px !== null && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom && r.bottom > 0 && r.top < innerHeight;
+      var tx = px - r.left, ty = py - r.top;
+      if (inside && fresh) { x = tx; y = ty; fresh = false; }
+      if (inside) { x += (tx - x) * 0.2; y += (ty - y) * 0.2; }
+      a += ((inside ? 1 : 0) - a) * (inside ? 0.12 : 0.07); // aparece rapido, se desvanece con suavidad
+      size(r);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      if (a < 0.004 && !inside) { running = false; fresh = true; return; }
+
+      // 1. resplandor sobre la superficie: muy bajo para no restar contraste al texto
+      var glow = ctx.createRadialGradient(x, y, 0, x, y, R);
+      glow.addColorStop(0, 'rgba(' + A + ',' + (0.075 * a).toFixed(4) + ')');
+      glow.addColorStop(0.5, 'rgba(' + A + ',' + (0.028 * a).toFixed(4) + ')');
+      glow.addColorStop(1, 'rgba(' + A + ',0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. lineas de la estructura, encendidas solo cerca del cursor
+      var lines = [];
+      opts.lines.forEach(function (spec) {
+        host.querySelectorAll(spec[0]).forEach(function (el) { edges(el, spec[1], r, lines); });
+      });
+      var rule = opts.rule ? opts.rule(r) : null;
+      if (rule) lines.push(rule);
+      var ink = ctx.createRadialGradient(x, y, 0, x, y, R * 0.85);
+      ink.addColorStop(0, 'rgba(' + A + ',' + (0.6 * a).toFixed(4) + ')');
+      ink.addColorStop(0.55, 'rgba(' + A + ',' + (0.18 * a).toFixed(4) + ')');
+      ink.addColorStop(1, 'rgba(' + A + ',0)');
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      lines.forEach(function (L) {
+        // +0.5: la linea de 1px cae sobre el pixel, igual que los bordes CSS
+        var h = L[1] === L[3];
+        ctx.moveTo(h ? L[0] : Math.round(L[0]) + 0.5, h ? Math.round(L[1]) + 0.5 : L[1]);
+        ctx.lineTo(h ? L[2] : Math.round(L[2]) + 0.5, h ? Math.round(L[3]) + 0.5 : L[3]);
+      });
+      // 3. marcas de calibracion de la regla central (las mismas del divisor, cada 14px)
+      if (rule) {
+        if (rule[0] === rule[2]) {
+          var rx = Math.round(rule[0]);
+          for (var ty0 = Math.floor((y - R) / 14) * 14; ty0 < y + R; ty0 += 14) {
+            ctx.moveTo(rx - 11, ty0 + 0.5); ctx.lineTo(rx - 1, ty0 + 0.5);
+          }
+        } else {
+          var ry = Math.round(rule[1]);
+          for (var tx0 = Math.floor((x - R) / 14) * 14; tx0 < x + R; tx0 += 14) {
+            ctx.moveTo(tx0 + 0.5, ry - 11); ctx.lineTo(tx0 + 0.5, ry - 1);
+          }
+        }
+      }
+      ctx.stroke();
+      requestAnimationFrame(frame);
+    }
+    function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      px = e.clientX; py = e.clientY; wake();
+    }, { passive: true });
+    // Al salir de la ventana, el efecto se desvanece (al salir del bloque, lo decide frame()).
+    document.addEventListener('pointerout', function (e) { if (!e.relatedTarget) { px = py = null; wake(); } });
+    document.documentElement.addEventListener('pointerleave', function () { px = py = null; wake(); });
+    addEventListener('scroll', function () { if (px !== null) wake(); }, { passive: true });
+    addEventListener('blur', function () { px = py = null; wake(); });
+  }
+
+  var loginStage = document.querySelector("[data-spotlight]");
+  if (loginStage) {
+    spotlight(loginStage, {
+      radius: 320,
+      lines: [[".adm-login__col", "lr"], [".adm-input", "tblr"]],
+      // Regla horizontal: el filete del formulario extendido a todo lo ancho, con sus marcas de calibracion.
+      rule: function (r) {
+        var form = loginStage.querySelector(".adm-login__form");
+        if (!form) return null;
+        var y = form.getBoundingClientRect().top - r.top;
+        return [0, y, r.width, y];
+      }
+    });
+  }
+
   /* ---------- mantener para confirmar ---------- */
   function startHold(btn) {
     if (btn._hold || btn.disabled) return;

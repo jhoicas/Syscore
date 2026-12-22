@@ -133,6 +133,130 @@
   initProgress();
   initMenu();
 
+  /* ---------- spotlight del hero: <canvas> que sigue al cursor (solo puntero fino y sin reduced-motion) ----------
+     No es una cuadricula ajena: ilumina en verde lima, con opacidad baja, las lineas reales de la portada
+     (filetes de cada mitad, marcos de las fotos y la regla central con sus marcas de calibracion).
+     Canvas 2D: identico en Chrome, Safari, Firefox y Edge, sin mask-image ni propiedades experimentales.
+     Cada cuadro solo lee posiciones y pinta el canvas (sin escrituras al DOM): no hay layout thrashing. */
+  function spotlight(host, opts) {
+    if (reduce || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!ctx) return; // sin canvas: queda la estructura estatica
+    canvas.className = 'spot';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.appendChild(canvas);
+
+    var A = '139, 197, 34'; // #8BC522
+    var R = opts.radius || 340;
+    var dpr = 1, cw = 0, ch = 0;
+    var px = null, py = null;           // puntero en coordenadas de ventana (null = fuera)
+    var x = 0, y = 0, a = 0, running = false, fresh = true;
+
+    function size(r) {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.round(r.width), h = Math.round(r.height);
+      if (w === cw && h === ch && canvas.width === Math.round(w * dpr)) return;
+      cw = w; ch = h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    function edges(el, sides, r0, out) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var l = r.left - r0.left, t = r.top - r0.top, rr = l + r.width, b = t + r.height;
+      if (sides.indexOf('t') > -1) out.push([l, t, rr, t]);
+      if (sides.indexOf('b') > -1) out.push([l, b, rr, b]);
+      if (sides.indexOf('l') > -1) out.push([l, t, l, b]);
+      if (sides.indexOf('r') > -1) out.push([rr, t, rr, b]);
+    }
+    function frame() {
+      var r = host.getBoundingClientRect();
+      var inside = px !== null && px >= r.left && px <= r.right && py >= r.top && py <= r.bottom && r.bottom > 0 && r.top < innerHeight;
+      var tx = px - r.left, ty = py - r.top;
+      if (inside && fresh) { x = tx; y = ty; fresh = false; }
+      if (inside) { x += (tx - x) * 0.2; y += (ty - y) * 0.2; }
+      a += ((inside ? 1 : 0) - a) * (inside ? 0.12 : 0.07); // aparece rapido, se desvanece con suavidad
+      size(r);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+      if (a < 0.004 && !inside) { running = false; fresh = true; return; }
+
+      // 1. resplandor sobre la superficie: muy bajo para no restar contraste al texto
+      var glow = ctx.createRadialGradient(x, y, 0, x, y, R);
+      glow.addColorStop(0, 'rgba(' + A + ',' + (0.075 * a).toFixed(4) + ')');
+      glow.addColorStop(0.5, 'rgba(' + A + ',' + (0.028 * a).toFixed(4) + ')');
+      glow.addColorStop(1, 'rgba(' + A + ',0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. lineas de la estructura, encendidas solo cerca del cursor
+      var lines = [];
+      opts.lines.forEach(function (spec) {
+        host.querySelectorAll(spec[0]).forEach(function (el) { edges(el, spec[1], r, lines); });
+      });
+      var rule = opts.rule ? opts.rule(r) : null;
+      if (rule) lines.push(rule);
+      var ink = ctx.createRadialGradient(x, y, 0, x, y, R * 0.85);
+      ink.addColorStop(0, 'rgba(' + A + ',' + (0.6 * a).toFixed(4) + ')');
+      ink.addColorStop(0.55, 'rgba(' + A + ',' + (0.18 * a).toFixed(4) + ')');
+      ink.addColorStop(1, 'rgba(' + A + ',0)');
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      lines.forEach(function (L) {
+        // +0.5: la linea de 1px cae sobre el pixel, igual que los bordes CSS
+        var h = L[1] === L[3];
+        ctx.moveTo(h ? L[0] : Math.round(L[0]) + 0.5, h ? Math.round(L[1]) + 0.5 : L[1]);
+        ctx.lineTo(h ? L[2] : Math.round(L[2]) + 0.5, h ? Math.round(L[3]) + 0.5 : L[3]);
+      });
+      // 3. marcas de calibracion de la regla central (las mismas del divisor, cada 14px)
+      if (rule) {
+        if (rule[0] === rule[2]) {
+          var rx = Math.round(rule[0]);
+          for (var ty0 = Math.floor((y - R) / 14) * 14; ty0 < y + R; ty0 += 14) {
+            ctx.moveTo(rx - 11, ty0 + 0.5); ctx.lineTo(rx - 1, ty0 + 0.5);
+          }
+        } else {
+          var ry = Math.round(rule[1]);
+          for (var tx0 = Math.floor((x - R) / 14) * 14; tx0 < x + R; tx0 += 14) {
+            ctx.moveTo(tx0 + 0.5, ry - 11); ctx.lineTo(tx0 + 0.5, ry - 1);
+          }
+        }
+      }
+      ctx.stroke();
+      requestAnimationFrame(frame);
+    }
+    function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      px = e.clientX; py = e.clientY; wake();
+    }, { passive: true });
+    // Al salir de la ventana, el efecto se desvanece (al salir del bloque, lo decide frame()).
+    document.addEventListener('pointerout', function (e) { if (!e.relatedTarget) { px = py = null; wake(); } });
+    document.documentElement.addEventListener('pointerleave', function () { px = py = null; wake(); });
+    addEventListener('scroll', function () { if (px !== null) wake(); }, { passive: true });
+    addEventListener('blur', function () { px = py = null; wake(); });
+  }
+
+  var heroStage = document.querySelector('#hero [data-sc-stage]');
+  if (heroStage) {
+    spotlight(heroStage, {
+      radius: 360,
+      lines: [['.hero__meta', 't'], ['.hero__bg .ph', 'tblr']],
+      // Regla central: la misma posicion que el divisor (--split-n), vertical en escritorio y horizontal bajo 768px.
+      rule: function (r) {
+        var n = parseFloat(document.documentElement.style.getPropertyValue('--split-n'));
+        if (isNaN(n)) n = 50;
+        // El divisor es position:fixed a lo ancho del viewport sin la barra de scroll (clientWidth, no innerWidth).
+        var vw = document.documentElement.clientWidth;
+        if (vw >= 768) { var gx = vw * n / 100 - r.left; return [gx, 0, gx, r.height]; }
+        var gy = innerHeight * n / 100 - r.top;
+        return [0, gy, r.width, gy];
+      }
+    });
+  }
+
   /* ---------- carrusel: el desplazamiento y el snap son nativos (CSS); esto solo los controla ---------- */
   function initCarousel(root) {
     var track = root.querySelector('[data-carousel-track]');

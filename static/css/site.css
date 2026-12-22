@@ -461,3 +461,9 @@ textarea.field__input { min-height: 7rem; resize: vertical; line-height: 1.5; }
   .ph--img.is-loading img, .page__img.is-loading img { filter:none; scale:none; }
   .btn[data-progress], .btn[data-progress]::after, .btn[data-progress] .btn__label { transition:none; }
 }
+
+/* ---------- spotlight del hero (canvas creado por home.js) ----------
+   Debajo del texto (z 2 < .brand 3 < .hero__copy 5) y sin capturar el puntero.
+   En tactiles o con reduced-motion no se crea; si existiera, se oculta: queda la estructura estatica. */
+.spot { position:absolute; inset:0; z-index:2; display:block; width:100%; height:100%; pointer-events:none; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .spot { display:none; } }

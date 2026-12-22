@@ -728,6 +728,47 @@ mod tests {
         assert!(found.is_empty(), "estilos en linea en: {found:?}");
     }
 
+    /// El panel tampoco lleva estilos en linea: todo sale de app.css (compilado de input.css).
+    #[test]
+    fn admin_templates_have_no_inline_styles() {
+        let mut stack = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/admin")];
+        let mut found = Vec::new();
+        while let Some(path) = stack.pop() {
+            if path.is_dir() {
+                stack.extend(std::fs::read_dir(&path).unwrap().map(|e| e.unwrap().path()));
+            } else if path.extension().is_some_and(|e| e == "html") {
+                let text = std::fs::read_to_string(&path).unwrap();
+                if text.contains("<style") || text.contains(" style=") {
+                    found.push(path.display().to_string());
+                }
+            }
+        }
+        assert!(found.is_empty(), "estilos en linea en: {found:?}");
+    }
+
+    /// Spotlight del hero y del ingreso: canvas desde JS externo, solo con puntero fino y sin reduced-motion,
+    /// sin capturar el puntero y sin depender de mask-image.
+    #[test]
+    fn spotlight_is_external_gated_and_cross_browser() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let read = |f: &str| std::fs::read_to_string(root.join(f)).unwrap();
+        for js in ["static/js/home.js", "static/js/admin.js"] {
+            let code = read(js);
+            assert!(code.contains("function spotlight(") && code.contains("createElement('canvas')") && code.contains("getContext('2d')"), "{js} debe pintar con canvas");
+            assert!(code.contains("(hover: hover) and (pointer: fine)") && code.contains("if (reduce ||"), "{js} debe limitarse a puntero fino sin reduced-motion");
+            assert!(code.contains("requestAnimationFrame") && code.contains("pointerleave"), "{js} debe animar por cuadro y desvanecerse al salir");
+        }
+        for css in ["static/css/site.css", "static/css/input.css"] {
+            let text = read(css);
+            let spot = text.split(".spot {").nth(1).unwrap_or_else(|| panic!("{css} sin .spot")).split('}').next().unwrap();
+            assert!(spot.contains("pointer-events:none") || spot.contains("pointer-events: none"), "{css}: .spot no debe capturar el puntero");
+            assert!(text.contains("(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)"), "{css}: sin spotlight en tactil ni con reduced-motion");
+            assert!(!text.contains("mask-image"), "{css}: sin mask-image");
+        }
+        assert!(read("templates/admin/login.html").contains("data-spotlight"));
+        assert!(read("templates/public/home.html").contains(r#"id="hero""#));
+    }
+
     /// Todo lo que las paginas publicas referencian existe y viene de 'self' (CSP: sin CDN ni fuentes externas).
     #[test]
     fn public_assets_exist_and_come_from_self() {
